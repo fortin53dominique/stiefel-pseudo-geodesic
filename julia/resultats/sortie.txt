@@ -1,0 +1,252 @@
+┌ Warning: Assignment to `N` in soft scope is ambiguous because a global variable by the same name exists: `N` will be treated as a new local. Disambiguate by using `local N` to suppress this warning or `global N` to assign to the existing global variable.
+└ @ ~/TeX/Stiefel/julia/experiences.jl:226
+
+=== E1. Log(Exp(Δ)) = Δ : précision, itérations (Zimmermann vs Sylvester), échecs
+St(6,3) r=0.5  erreur médiane 9.2e-16  itér.  6.0 ->  3.0 (Sylvester)  non-convergence 0/20
+St(6,3) r=1.0  erreur médiane 5.4e-14  itér.  9.0 ->  4.0 (Sylvester)  non-convergence 0/20
+St(6,3) r=2.0  erreur médiane 2.9e-13  itér. 24.5 ->  9.0 (Sylvester)  non-convergence 0/20
+St(6,3) r=2.5  erreur médiane 7.8e-13  itér. 43.0 -> 14.5 (Sylvester)  non-convergence 0/20
+St(6,3) r=2.8  erreur médiane 1.9e-12  itér. 82.5 -> 26.0 (Sylvester)  non-convergence 0/20
+St(6,3) r=3.0  erreur médiane 8.0e-12  itér. 189.5 -> 54.0 (Sylvester)  non-convergence 2/20
+St(10,4) r=0.5  erreur médiane 8.8e-16  itér.  5.5 ->  3.0 (Sylvester)  non-convergence 0/20
+St(10,4) r=1.0  erreur médiane 1.2e-14  itér.  8.5 ->  4.0 (Sylvester)  non-convergence 0/20
+St(10,4) r=2.0  erreur médiane 1.0e-13  itér. 20.5 ->  8.0 (Sylvester)  non-convergence 0/20
+St(10,4) r=2.5  erreur médiane 5.9e-13  itér. 35.0 -> 13.5 (Sylvester)  non-convergence 0/20
+St(10,4) r=2.8  erreur médiane 1.4e-12  itér. 57.5 -> 19.5 (Sylvester)  non-convergence 0/20
+St(10,4) r=3.0  erreur médiane 2.6e-12  itér. 85.5 -> 29.0 (Sylvester)  non-convergence 0/20
+St(20,5) r=0.5  erreur médiane 1.0e-15  itér.  5.0 ->  3.0 (Sylvester)  non-convergence 0/20
+St(20,5) r=1.0  erreur médiane 2.8e-15  itér.  8.0 ->  4.0 (Sylvester)  non-convergence 0/20
+St(20,5) r=2.0  erreur médiane 8.8e-14  itér. 16.5 ->  7.0 (Sylvester)  non-convergence 0/20
+St(20,5) r=2.5  erreur médiane 5.1e-13  itér. 26.0 -> 10.0 (Sylvester)  non-convergence 0/20
+St(20,5) r=2.8  erreur médiane 6.5e-13  itér. 38.0 -> 14.0 (Sylvester)  non-convergence 0/20
+St(20,5) r=3.0  erreur médiane 1.5e-12  itér. 49.5 -> 18.0 (Sylvester)  non-convergence 0/20
+
+=== E2. ‖polar((X+Y)/2) − milieu géodésique‖ : canonique O(h²), euclidien O(h⁴), exact si p=1 ou p=n
+St(6,3) h=0.800  canon 2.13e-02  eucl 2.50e-04  ordres NaN / NaN
+St(6,3) h=0.400  canon 5.56e-03  eucl 1.61e-05  ordres 1.94 / 3.96
+St(6,3) h=0.200  canon 1.38e-03  eucl 9.76e-07  ordres 2.01 / 4.04
+St(6,3) h=0.100  canon 3.15e-04  eucl 6.01e-08  ordres 2.13 / 4.02
+St(6,3) h=0.050  canon 9.53e-05  eucl 4.95e-09  ordres 1.72 / 3.60
+St(6,3) h=0.025  canon 2.09e-05  eucl 1.93e-10  ordres 2.19 / 4.68
+St(10,4) h=0.800  canon 1.61e-02  eucl 1.41e-04  ordres NaN / NaN
+St(10,4) h=0.400  canon 4.47e-03  eucl 8.18e-06  ordres 1.85 / 4.11
+St(10,4) h=0.200  canon 9.83e-04  eucl 4.94e-07  ordres 2.18 / 4.05
+St(10,4) h=0.100  canon 2.72e-04  eucl 3.45e-08  ordres 1.86 / 3.84
+St(10,4) h=0.050  canon 6.37e-05  eucl 1.77e-09  ordres 2.09 / 4.29
+St(10,4) h=0.025  canon 1.76e-05  eucl 1.38e-10  ordres 1.86 / 3.68
+St(5,1) h=0.800  canon 1.89e-16  eucl 2.22e-16  ordres NaN / NaN
+St(5,1) h=0.400  canon 1.95e-16  eucl 2.12e-16  ordres -0.04 / 0.06
+St(5,1) h=0.200  canon 1.71e-16  eucl 1.73e-16  ordres 0.18 / 0.29
+St(5,1) h=0.100  canon 1.68e-16  eucl 1.64e-16  ordres 0.03 / 0.08
+St(5,1) h=0.050  canon 1.92e-16  eucl 1.72e-16  ordres -0.20 / -0.07
+St(5,1) h=0.025  canon 1.67e-16  eucl 1.85e-16  ordres 0.21 / -0.10
+St(4,4) h=0.800  canon 8.43e-16  eucl 9.52e-16  ordres NaN / NaN
+St(4,4) h=0.400  canon 8.00e-16  eucl 9.24e-16  ordres 0.08 / 0.04
+St(4,4) h=0.200  canon 7.98e-16  eucl 9.73e-16  ordres 0.00 / -0.07
+St(4,4) h=0.100  canon 7.95e-16  eucl 9.64e-16  ordres 0.01 / 0.01
+St(4,4) h=0.050  canon 8.71e-16  eucl 8.85e-16  ordres -0.13 / 0.12
+St(4,4) h=0.025  canon 7.53e-16  eucl 8.97e-16  ordres 0.21 / -0.02
+
+=== E3. Quasi-géodésique (Silva Leite / Bendokat–Zimmermann) vs géodésique
+St(6,3) d=0.25  échecs det R=-1 :  0/40  L_quasi/d médian 1.0002 max 1.0005  ‖BA‖ 0.016
+St(6,3) d=0.50  échecs det R=-1 :  0/40  L_quasi/d médian 1.0005 max 1.0021  ‖BA‖ 0.057
+St(6,3) d=1.00  échecs det R=-1 :  0/40  L_quasi/d médian 1.0026 max 1.0076  ‖BA‖ 0.243
+St(6,3) d=1.50  échecs det R=-1 :  0/40  L_quasi/d médian 1.0114 max 1.0289  ‖BA‖ 0.737
+St(6,3) d=2.00  échecs det R=-1 : 23/40  L_quasi/d médian 1.0324 max 1.0627  ‖BA‖ 1.619
+St(6,3) d=2.50  échecs det R=-1 : 35/40  L_quasi/d médian 1.1962 max 1.3617  ‖BA‖ 3.976
+St(10,4) d=0.25  échecs det R=-1 :  0/40  L_quasi/d médian 1.0001 max 1.0003  ‖BA‖ 0.013
+St(10,4) d=0.50  échecs det R=-1 :  0/40  L_quasi/d médian 1.0004 max 1.0013  ‖BA‖ 0.050
+St(10,4) d=1.00  échecs det R=-1 :  0/40  L_quasi/d médian 1.0023 max 1.0060  ‖BA‖ 0.229
+St(10,4) d=1.50  échecs det R=-1 :  0/40  L_quasi/d médian 1.0051 max 1.0138  ‖BA‖ 0.498
+St(10,4) d=2.00  échecs det R=-1 :  0/40  L_quasi/d médian 1.0176 max 1.0546  ‖BA‖ 1.174
+St(10,4) d=2.50  échecs det R=-1 : 22/40  L_quasi/d médian 1.0674 max 1.2429  ‖BA‖ 2.546
+St(20,5) d=0.25  échecs det R=-1 :  0/40  L_quasi/d médian 1.0001 max 1.0001  ‖BA‖ 0.010
+St(20,5) d=0.50  échecs det R=-1 :  0/40  L_quasi/d médian 1.0002 max 1.0005  ‖BA‖ 0.038
+St(20,5) d=1.00  échecs det R=-1 :  0/40  L_quasi/d médian 1.0011 max 1.0022  ‖BA‖ 0.161
+St(20,5) d=1.50  échecs det R=-1 :  0/40  L_quasi/d médian 1.0027 max 1.0071  ‖BA‖ 0.364
+St(20,5) d=2.00  échecs det R=-1 :  0/40  L_quasi/d médian 1.0055 max 1.0156  ‖BA‖ 0.673
+St(20,5) d=2.50  échecs det R=-1 :  5/40  L_quasi/d médian 1.0158 max 1.0352  ‖BA‖ 1.274
+
+=== E4. D&C par milieux projetés entre X et Y = Exp(Δ) : convergence vers quelle courbe ?
+h=0.5 m=  2  écart nœuds/géod.canon 3.97e-03  /géod.eucl 2.14e-05  L_geo=0.500063  L_quasi=0.500084  (d=0.5)
+h=0.5 m=  4  écart nœuds/géod.canon 3.97e-03  /géod.eucl 2.14e-05  L_geo=0.500078  L_quasi=0.500084  (d=0.5)
+h=0.5 m=  8  écart nœuds/géod.canon 3.97e-03  /géod.eucl 2.14e-05  L_geo=0.500082  L_quasi=0.500084  (d=0.5)
+h=0.5 m= 16  écart nœuds/géod.canon 3.97e-03  /géod.eucl 2.14e-05  L_geo=0.500083  L_quasi=0.500084  (d=0.5)
+h=0.5 m= 32  écart nœuds/géod.canon 3.97e-03  /géod.eucl 2.14e-05  L_geo=0.500083  L_quasi=0.500084  (d=0.5)
+h=0.5 m= 64  écart nœuds/géod.canon 3.97e-03  /géod.eucl 2.14e-05  L_geo=0.500084  L_quasi=0.500084  (d=0.5)
+h=0.5 m=128  écart nœuds/géod.canon 3.97e-03  /géod.eucl 2.14e-05  L_geo=0.500084  L_quasi=0.500084  (d=0.5)
+h=1.0 m=  2  écart nœuds/géod.canon 2.41e-02  /géod.eucl 8.28e-04  L_geo=1.001130  L_quasi=1.001500  (d=1.0)
+h=1.0 m=  4  écart nœuds/géod.canon 2.41e-02  /géod.eucl 8.28e-04  L_geo=1.001396  L_quasi=1.001484  (d=1.0)
+h=1.0 m=  8  écart nœuds/géod.canon 2.41e-02  /géod.eucl 8.28e-04  L_geo=1.001461  L_quasi=1.001483  (d=1.0)
+h=1.0 m= 16  écart nœuds/géod.canon 2.41e-02  /géod.eucl 8.28e-04  L_geo=1.001477  L_quasi=1.001483  (d=1.0)
+h=1.0 m= 32  écart nœuds/géod.canon 2.41e-02  /géod.eucl 8.28e-04  L_geo=1.001482  L_quasi=1.001483  (d=1.0)
+h=1.0 m= 64  écart nœuds/géod.canon 2.41e-02  /géod.eucl 8.28e-04  L_geo=1.001483  L_quasi=1.001483  (d=1.0)
+h=1.0 m=128  écart nœuds/géod.canon 2.41e-02  /géod.eucl 8.28e-04  L_geo=1.001483  L_quasi=1.001483  (d=1.0)
+h=2.0 m=  2  écart nœuds/géod.canon 1.33e-01  /géod.eucl 8.95e-03  L_geo=2.016688  L_quasi=2.022008  (d=2.0)
+h=2.0 m=  4  écart nœuds/géod.canon 1.33e-01  /géod.eucl 8.95e-03  L_geo=2.020548  L_quasi=2.021820  (d=2.0)
+h=2.0 m=  8  écart nœuds/géod.canon 1.33e-01  /géod.eucl 8.95e-03  L_geo=2.021494  L_quasi=2.021808  (d=2.0)
+h=2.0 m= 16  écart nœuds/géod.canon 1.33e-01  /géod.eucl 8.95e-03  L_geo=2.021729  L_quasi=2.021807  (d=2.0)
+h=2.0 m= 32  écart nœuds/géod.canon 1.33e-01  /géod.eucl 8.95e-03  L_geo=2.021788  L_quasi=2.021807  (d=2.0)
+h=2.0 m= 64  écart nœuds/géod.canon 1.33e-01  /géod.eucl 8.95e-03  L_geo=2.021802  L_quasi=2.021807  (d=2.0)
+h=2.0 m=128  écart nœuds/géod.canon 1.33e-01  /géod.eucl 8.95e-03  L_geo=2.021806  L_quasi=2.021807  (d=2.0)
+
+=== E5. Trajectoires brisées (K morceaux de longueur ℓ, cassure θ) et reconstructions
+[geodesic] K=4 ℓ=0.30 θ=0.0 : L_traj=1.2000  d(P0,PK)=1.2000
+   m= 1  L_D&C(géod)=1.2000  L_D&C(quasi)=1.2037  L_guidée=1.2000
+   m= 2  L_D&C(géod)=1.2019  L_D&C(quasi)=1.2025  L_guidée=1.2000
+   m= 4  L_D&C(géod)=1.2023  L_D&C(quasi)=1.2024  L_guidée=1.2000
+   m= 8  L_D&C(géod)=1.2024  L_D&C(quasi)=1.2024  L_guidée=NaN
+   m=16  L_D&C(géod)=1.2024  L_D&C(quasi)=1.2024  L_guidée=NaN
+   m=32  L_D&C(géod)=1.2024  L_D&C(quasi)=1.2024  L_guidée=NaN
+   m=64  L_D&C(géod)=1.2024  L_D&C(quasi)=1.2024  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 1.62°
+[geodesic] K=8 ℓ=0.20 θ=0.5 : L_traj=1.6000  d(P0,PK)=1.3494
+   m= 1  L_D&C(géod)=1.3494  L_D&C(quasi)=1.3645  L_guidée=1.3494
+   m= 2  L_D&C(géod)=1.3591  L_D&C(quasi)=1.3622  L_guidée=1.4714
+   m= 4  L_D&C(géod)=1.3613  L_D&C(quasi)=1.3621  L_guidée=1.5501
+   m= 8  L_D&C(géod)=1.3619  L_D&C(quasi)=1.3620  L_guidée=1.6000
+   m=16  L_D&C(géod)=1.3620  L_D&C(quasi)=1.3620  L_guidée=NaN
+   m=32  L_D&C(géod)=1.3620  L_D&C(quasi)=1.3620  L_guidée=NaN
+   m=64  L_D&C(géod)=1.3620  L_D&C(quasi)=1.3620  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 3.50°
+[geodesic] K=8 ℓ=0.25 θ=1.0 : L_traj=2.0000  d(P0,PK)=1.1014
+   m= 1  L_D&C(géod)=1.1014  L_D&C(quasi)=1.1104  L_guidée=1.1014
+   m= 2  L_D&C(géod)=1.1067  L_D&C(quasi)=1.1084  L_guidée=1.5374
+   m= 4  L_D&C(géod)=1.1079  L_D&C(quasi)=1.1083  L_guidée=1.7540
+   m= 8  L_D&C(géod)=1.1082  L_D&C(quasi)=1.1083  L_guidée=2.0000
+   m=16  L_D&C(géod)=1.1083  L_D&C(quasi)=1.1083  L_guidée=NaN
+   m=32  L_D&C(géod)=1.1083  L_D&C(quasi)=1.1083  L_guidée=NaN
+   m=64  L_D&C(géod)=1.1083  L_D&C(quasi)=1.1083  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 2.83°
+[geodesic] K=16 ℓ=0.15 θ=0.6 : L_traj=2.4000  d(P0,PK)=1.7385
+   m= 1  L_D&C(géod)=1.7385  L_D&C(quasi)=1.7825  L_guidée=1.7385
+   m= 2  L_D&C(géod)=1.7567  L_D&C(quasi)=1.7622  L_guidée=1.9554
+   m= 4  L_D&C(géod)=1.7603  L_D&C(quasi)=1.7615  L_guidée=2.1411
+   m= 8  L_D&C(géod)=1.7611  L_D&C(quasi)=1.7614  L_guidée=2.2926
+   m=16  L_D&C(géod)=1.7613  L_D&C(quasi)=1.7614  L_guidée=2.4000
+   m=32  L_D&C(géod)=1.7614  L_D&C(quasi)=1.7614  L_guidée=NaN
+   m=64  L_D&C(géod)=1.7614  L_D&C(quasi)=1.7614  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 3.89°
+[quasi] K=4 ℓ=0.30 θ=0.0 : L_traj=1.2000  d(P0,PK)=1.1973
+   m= 1  L_D&C(géod)=1.1973  L_D&C(quasi)=1.2000  L_guidée=1.1973
+   m= 2  L_D&C(géod)=1.1991  L_D&C(quasi)=1.1996  L_guidée=1.1993
+   m= 4  L_D&C(géod)=1.1995  L_D&C(quasi)=1.1996  L_guidée=1.1998
+   m= 8  L_D&C(géod)=1.1996  L_D&C(quasi)=1.1996  L_guidée=NaN
+   m=16  L_D&C(géod)=1.1996  L_D&C(quasi)=1.1996  L_guidée=NaN
+   m=32  L_D&C(géod)=1.1996  L_D&C(quasi)=1.1996  L_guidée=NaN
+   m=64  L_D&C(géod)=1.1996  L_D&C(quasi)=1.1996  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 1.62°
+[quasi] K=8 ℓ=0.20 θ=0.5 : L_traj=1.6000  d(P0,PK)=1.4291
+   m= 1  L_D&C(géod)=1.4291  L_D&C(quasi)=1.4397  L_guidée=1.4291
+   m= 2  L_D&C(géod)=1.4365  L_D&C(quasi)=1.4389  L_guidée=1.5006
+   m= 4  L_D&C(géod)=1.4382  L_D&C(quasi)=1.4388  L_guidée=1.5494
+   m= 8  L_D&C(géod)=1.4387  L_D&C(quasi)=1.4388  L_guidée=1.5998
+   m=16  L_D&C(géod)=1.4388  L_D&C(quasi)=1.4388  L_guidée=NaN
+   m=32  L_D&C(géod)=1.4388  L_D&C(quasi)=1.4388  L_guidée=NaN
+   m=64  L_D&C(géod)=1.4388  L_D&C(quasi)=1.4388  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 3.03°
+[quasi] K=8 ℓ=0.25 θ=1.0 : L_traj=2.0000  d(P0,PK)=1.1224
+   m= 1  L_D&C(géod)=1.1224  L_D&C(quasi)=1.1322  L_guidée=1.1224
+   m= 2  L_D&C(géod)=1.1288  L_D&C(quasi)=1.1308  L_guidée=1.5031
+   m= 4  L_D&C(géod)=1.1303  L_D&C(quasi)=1.1308  L_guidée=1.7520
+   m= 8  L_D&C(géod)=1.1306  L_D&C(quasi)=1.1308  L_guidée=1.9996
+   m=16  L_D&C(géod)=1.1307  L_D&C(quasi)=1.1308  L_guidée=NaN
+   m=32  L_D&C(géod)=1.1307  L_D&C(quasi)=1.1308  L_guidée=NaN
+   m=64  L_D&C(géod)=1.1308  L_D&C(quasi)=1.1308  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 3.19°
+[quasi] K=16 ℓ=0.15 θ=0.6 : L_traj=2.4000  d(P0,PK)=1.4324
+   m= 1  L_D&C(géod)=1.4324  L_D&C(quasi)=1.4591  L_guidée=1.4324
+   m= 2  L_D&C(géod)=1.4536  L_D&C(quasi)=1.4603  L_guidée=1.7451
+   m= 4  L_D&C(géod)=1.4586  L_D&C(quasi)=1.4602  L_guidée=2.0913
+   m= 8  L_D&C(géod)=1.4598  L_D&C(quasi)=1.4602  L_guidée=2.2915
+   m=16  L_D&C(géod)=1.4601  L_D&C(quasi)=1.4602  L_guidée=2.3997
+   m=32  L_D&C(géod)=1.4602  L_D&C(quasi)=1.4602  L_guidée=NaN
+   m=64  L_D&C(géod)=1.4602  L_D&C(quasi)=1.4602  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 5.02°
+[alternating] K=4 ℓ=0.30 θ=0.0 : L_traj=1.2000  d(P0,PK)=0.4992
+   m= 1  L_D&C(géod)=0.4992  L_D&C(quasi)=0.4996  L_guidée=0.4992
+   m= 2  L_D&C(géod)=0.4995  L_D&C(quasi)=0.4996  L_guidée=0.8478
+   m= 4  L_D&C(géod)=0.4996  L_D&C(quasi)=0.4996  L_guidée=1.2000
+   m= 8  L_D&C(géod)=0.4996  L_D&C(quasi)=0.4996  L_guidée=NaN
+   m=16  L_D&C(géod)=0.4996  L_D&C(quasi)=0.4996  L_guidée=NaN
+   m=32  L_D&C(géod)=0.4996  L_D&C(quasi)=0.4996  L_guidée=NaN
+   m=64  L_D&C(géod)=0.4996  L_D&C(quasi)=0.4996  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 1.01°
+[alternating] K=8 ℓ=0.20 θ=0.5 : L_traj=1.6000  d(P0,PK)=0.7658
+   m= 1  L_D&C(géod)=0.7658  L_D&C(quasi)=0.7687  L_guidée=0.7658
+   m= 2  L_D&C(géod)=0.7681  L_D&C(quasi)=0.7689  L_guidée=0.9446
+   m= 4  L_D&C(géod)=0.7687  L_D&C(quasi)=0.7689  L_guidée=1.1309
+   m= 8  L_D&C(géod)=0.7688  L_D&C(quasi)=0.7689  L_guidée=1.6000
+   m=16  L_D&C(géod)=0.7689  L_D&C(quasi)=0.7689  L_guidée=NaN
+   m=32  L_D&C(géod)=0.7689  L_D&C(quasi)=0.7689  L_guidée=NaN
+   m=64  L_D&C(géod)=0.7689  L_D&C(quasi)=0.7689  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 2.26°
+[alternating] K=8 ℓ=0.25 θ=1.0 : L_traj=2.0000  d(P0,PK)=0.6692
+   m= 1  L_D&C(géod)=0.6692  L_D&C(quasi)=0.6716  L_guidée=0.6692
+   m= 2  L_D&C(géod)=0.6708  L_D&C(quasi)=0.6714  L_guidée=0.9042
+   m= 4  L_D&C(géod)=0.6712  L_D&C(quasi)=0.6714  L_guidée=1.4133
+   m= 8  L_D&C(géod)=0.6713  L_D&C(quasi)=0.6714  L_guidée=2.0000
+   m=16  L_D&C(géod)=0.6714  L_D&C(quasi)=0.6714  L_guidée=NaN
+   m=32  L_D&C(géod)=0.6714  L_D&C(quasi)=0.6714  L_guidée=NaN
+   m=64  L_D&C(géod)=0.6714  L_D&C(quasi)=0.6714  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 2.00°
+[alternating] K=16 ℓ=0.15 θ=0.6 : L_traj=2.4000  d(P0,PK)=0.4654
+   m= 1  L_D&C(géod)=0.4654  L_D&C(quasi)=0.4662  L_guidée=0.4654
+   m= 2  L_D&C(géod)=0.4660  L_D&C(quasi)=0.4662  L_guidée=0.7752
+   m= 4  L_D&C(géod)=0.4661  L_D&C(quasi)=0.4662  L_guidée=1.0988
+   m= 8  L_D&C(géod)=0.4662  L_D&C(quasi)=0.4662  L_guidée=1.6965
+   m=16  L_D&C(géod)=0.4662  L_D&C(quasi)=0.4662  L_guidée=2.4000
+   m=32  L_D&C(géod)=0.4662  L_D&C(quasi)=0.4662  L_guidée=NaN
+   m=64  L_D&C(géod)=0.4662  L_D&C(quasi)=0.4662  L_guidée=NaN
+   cassure max aux milieux projetés (m=8) : 1.48°
+
+=== E6. Initialisation D&C + relaxation leapfrog -> géodésique canonique, Log à longue distance
+d=2.0 essai 1 : log direct OK  (err 8.4e-13) | D&C+leapfrog 48 balayages, err 6.2e-11, L=2.000000
+d=2.0 essai 2 : log direct OK  (err 2.5e-13) | D&C+leapfrog 50 balayages, err 5.0e-11, L=2.000000
+d=2.0 essai 3 : log direct OK  (err 1.2e-13) | D&C+leapfrog 44 balayages, err 6.5e-11, L=2.000000
+d=2.8 essai 1 : log direct OK  (err 5.2e-12) | D&C+leapfrog 267 balayages, err 4.1e-10, L=2.800000
+d=2.8 essai 2 : log direct OK  (err 3.5e-12) | D&C+leapfrog 186 balayages, err 2.8e-10, L=2.800000
+d=2.8 essai 3 : log direct OK  (err 2.0e-12) | D&C+leapfrog 121 balayages, err 1.4e-10, L=2.800000
+d=3.0 essai 1 : log direct OK  (err 1.7e-12) | D&C+leapfrog 116 balayages, err 1.5e-10, L=3.000000
+d=3.0 essai 2 : log direct OK  (err 1.7e-11) | D&C+leapfrog 617 balayages, err 1.0e-09, L=3.000000
+d=3.0 essai 3 : log direct OK  (err 3.7e-12) | D&C+leapfrog 161 balayages, err 2.5e-10, L=3.000000
+d=3.3 essai 1 : log direct OK  (err 3.9e+00) | D&C+leapfrog 207 balayages, err 3.9e+00, L=3.258074
+d=3.3 essai 2 : log direct OK  (err 3.0e-12) | D&C+leapfrog 212 balayages, err 3.1e-10, L=3.300000
+d=3.3 essai 3 : log direct OK  (err 6.0e+00) | D&C+leapfrog 261 balayages, err 6.0e+00, L=3.181997
+
+=== E7. Moyenne de Karcher (X ← Exp_X(mean Log_X S_l)) vs moyennes projetée / arbre D&C / inductive
+σ=0.2  itér. Karcher  4 | d(·,Karcher): projetée 1.57e-03  arbre polaire 1.58e-03  arbre exact 1.34e-04  inductive 8.90e-05
+σ=0.5  itér. Karcher  5 | d(·,Karcher): projetée 7.42e-03  arbre polaire 6.99e-03  arbre exact 9.09e-04  inductive 9.36e-04
+σ=0.8  itér. Karcher  7 | d(·,Karcher): projetée 2.61e-02  arbre polaire 2.26e-02  arbre exact 9.22e-03  inductive 6.76e-03
+σ=1.1  itér. Karcher 12 | d(·,Karcher): projetée 8.90e-02  arbre polaire 6.67e-02  arbre exact 3.71e-02  inductive 2.32e-02
+
+=== E8. Métrique euclidienne : log par tir, D&C, trajectoires, Karcher
+-- (a) Log^e(Exp^e(Δ)) = Δ
+‖Δ‖_F=0.5  échecs 0/10  ‖Log−Δ‖ médian 7.4e-14 (≠0 : géodésique plus courte)  itér. 2
+‖Δ‖_F=1.0  échecs 0/10  ‖Log−Δ‖ médian 5.5e-16 (≠0 : géodésique plus courte)  itér. 3
+‖Δ‖_F=2.0  échecs 0/10  ‖Log−Δ‖ médian 7.9e-16 (≠0 : géodésique plus courte)  itér. 4
+‖Δ‖_F=3.0  échecs 0/10  ‖Log−Δ‖ médian 1.8e-15 (≠0 : géodésique plus courte)  itér. 6
+‖Δ‖_F=4.0  échecs 4/10  ‖Log−Δ‖ médian 3.1e+00 (≠0 : géodésique plus courte)  itér. 8
+‖Δ‖_F=5.0  échecs 2/10  ‖Log−Δ‖ médian 6.6e+00 (≠0 : géodésique plus courte)  itér. 7
+-- (b) D&C entre X et Exp^e(Δ) : excès relatif de longueur et écart des nœuds
+h=0.5 m= 2  L/d−1 = +3.9e-08  écart nœuds 7.0e-05
+h=0.5 m= 8  L/d−1 = +4.0e-08  écart nœuds 7.0e-05
+h=0.5 m=32  L/d−1 = +4.0e-08  écart nœuds 7.0e-05
+h=1.0 m= 2  L/d−1 = +1.5e-06  écart nœuds 8.7e-04
+h=1.0 m= 8  L/d−1 = +1.6e-06  écart nœuds 8.7e-04
+h=1.0 m=32  L/d−1 = +1.6e-06  écart nœuds 8.7e-04
+h=2.0 m= 2  L/d−1 = +2.4e-05  écart nœuds 6.8e-03
+h=2.0 m= 8  L/d−1 = +2.5e-05  écart nœuds 6.8e-03
+h=2.0 m=32  L/d−1 = +2.5e-05  écart nœuds 6.8e-03
+h=3.0 m= 2  L/d−1 = +2.5e-04  écart nœuds 3.4e-02
+h=3.0 m= 8  L/d−1 = +2.6e-04  écart nœuds 3.4e-02
+h=3.0 m=32  L/d−1 = +2.6e-04  écart nœuds 3.4e-02
+-- (c) Trajectoires brisées euclidiennes
+K=8 ℓ=0.25 θ=0.0 : L_traj=2.0000 d_e=2.0000 | D&C m=1,4,16 : 2.0000 2.0000 2.0000 | guidée m=2,4,K : 2.0000 2.0000 2.0000
+K=8 ℓ=0.25 θ=1.0 : L_traj=2.0000 d_e=1.2068 | D&C m=1,4,16 : 1.2068 1.2068 1.2068 | guidée m=2,4,K : 1.3293 1.7543 2.0000
+K=16 ℓ=0.15 θ=0.6 : L_traj=2.4000 d_e=1.5530 | D&C m=1,4,16 : 1.5530 1.5530 1.5530 | guidée m=2,4,K : 1.8174 2.1302 2.4000
+-- (d) Moyenne de Karcher euclidienne, St(10,4), N=16
+σ=0.2  itérations 3  d_e(moyenne projetée, Karcher) 2.6e-04
+σ=0.5  itérations 4  d_e(moyenne projetée, Karcher) 3.3e-03
+σ=0.8  itérations 7  d_e(moyenne projetée, Karcher) 2.3e-02
+σ=1.1  itérations 11  d_e(moyenne projetée, Karcher) 4.8e-02
