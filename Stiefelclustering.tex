@@ -1790,6 +1790,33 @@ $10$ & $2.0$ & 5.4 & 0.3 & $0.0181$ & 14 & 26 & 2.6 & 0.07 & 47 & $0.0081$ & 14 
 \end{tabular}
 \end{table}
 
+\paragraph{Practical incidence}
+The violations of $H\preceq MM\transp$ by the log-Cholesky mean are small:
+$\lambda_{\min}(MM\transp-H)$ is $-1.1\%$ to $-2.3\%$ of $\lambda_{\max}(A-H)$ in median
+and at worst $-9\%$ (experiment M7), of the order of the gaps between the
+candidate means, and Weyl's ordering holds, so that the spectra used by the
+$\pca$ remain bracketed. A larger practical drawback is the dependence of the
+Cholesky factorization on the arbitrary ordering of the variables: averaging
+permuted matrices and permuting back moves the log-Cholesky mean by $6\%$ to
+$25\%$ of the dispersion in median (up to $43\%$), whereas $A\# H$ and $M_0$ are
+invariant up to $10^{-12}$; more generally, the log-Cholesky metric is not
+invariant under congruence, unlike the affine invariant metric and the
+divergences of \cite{MoakherBatchelor2006,CHEBBI20121872}. The efficiency
+argument does not favour the Cholesky means either: once each matrix has been
+prepared (Cholesky factor or inverse), a distance costs $0.26$~ms for the affine
+invariant metric, $0.007$~ms for the log-Cholesky metric and $0.001$~ms for the
+symmetrized Kullback--Leibler divergence, $\half\trace(Q\inv P+P\inv Q)-n$ reducing
+to two scalar products, in $\spdlie(40)$. The symmetrized Kullback--Leibler
+divergence and its closed form mean $A\# H$ thus combine the speed of the
+Cholesky approach with congruence and inversion invariance, the $\aghm$
+inequality and a second order agreement with $G$; it is not a distance, which
+precludes accelerations relying on the triangle inequality, and it requires
+inverses, sensitive to nearly singular covariance matrices. Finally, a K-means
+iteration decreases its objective only if each centroid minimizes the
+dissimilarity used for the assignment: pairing the affine invariant distance used for the
+assignment in \hyautoref{sec:opca} with log-Cholesky centroids offers no such
+guarantee.
+
 \paragraph{Spectra}
 All the singular values of a Stiefel matrix equal one; in $\stiefel(n,p)$ we
 therefore compare the singular values of the weighted average

@@ -19,7 +19,7 @@ donc les paires tirées et les nombres de balayages diffèrent ; les fourchettes
 
 `MoyennesGeo.jl` : SPD(n) avec la métrique affine-invariante du draft (Exp, Log, distance, moyenne de
 Karcher, moyenne harmonique) et L⁺(n) avec la métrique log-Cholesky de Lin (2019) (Exp, distance, moyenne
-en forme close). `julia moyennes.jl` (M1–M6, environ 1 min) ; sortie dans `resultats/moyennes.txt`.
+en forme close). `julia moyennes.jl` (M1–M7, environ 1 min) ; sortie dans `resultats/moyennes.txt`.
 Tailles St(6,4), St(10,6), SPD(6), SPD(10), L⁺(6), L⁺(10) ; N = 10 points, poids de Dirichlet(1), 20 tirages.
 
 Moyennes comparées :
@@ -114,6 +114,23 @@ inconnues pour St(100,60).
 - **Limite.** Aux dispersions extrêmes, 4 tirages sur 240 atteignent la limite de 10 000 itérations sans la
   tolérance relative de 1e-13 : le résidu du point fixe y est de 1e-13 à 1e-12 (précision machine), et la solution
   à 1e-10 près ; aucun effet sur les résultats.
+
+## M7 — incidence pratique : AGHM contre efficacité de Cholesky
+
+- **Ampleur des violations.** λ_min(MMᵀ − H) vaut, en médiane, −1,1 % à −2,3 % de λ_max(A − H) (pire : −9 %) :
+  un effet de second ordre, de la taille des écarts entre moyennes ; l'ordre de Weyl tient, donc les spectres
+  utilisés par l'ACP restent encadrés.
+- **Ordre des variables.** Permuter les variables, moyenner puis permuter en retour déplace la moyenne log-Cholesky
+  de 6 % à 25 % de la dispersion en médiane (jusqu'à 43 %) ; A # H et M_0 sont invariantes (écart < 1e-12).
+  La factorisation de Cholesky dépend de l'ordre, arbitraire, des variables : effet bien plus grand que la
+  violation AGHM.
+- **Coût d'une distance** (n = 40, matrices préparées une fois) : affine-invariante 0,26 ms, log-Cholesky
+  0,007 ms, KL symétrisée 0,001 ms (produits scalaires avec les inverses précalculées).
+- **Conclusion.** Pour SPD, la KL symétrisée (distance et moyenne A # H explicites) est plus rapide que
+  log-Cholesky, invariante par congruence et par inversion, respecte l'inégalité AGHM et coïncide avec G au
+  second ordre. Pour un K-means, utiliser des couples cohérents (distance, centre) : affecter selon la distance
+  affine-invariante (comme le décrit la section 8 du draft) avec des centres log-Cholesky ne garantit pas la
+  décroissance de l'objectif.
 
 ## E11 — pourquoi la tripartition divise par deux le nombre de balayages
 
