@@ -2026,6 +2026,13 @@ the fixed point iteration for $M_\alpha$ needs $17$ to $202$ iterations in media
 and in $4$ draws out of $240$, at extreme dispersions, it stagnates at a relative
 residual of $10^{-13}$ to $10^{-12}$ without reaching the stopping tolerance of
 $10^{-13}$, which does not affect the results.
+For the $\pca$ diagram in $\stiefel(50,30)$ and $\stiefel(100,60)$ (experiment M8),
+the ranking of \hyautoref{tab:meansstdiv} is preserved and amplified: at
+$\sigma=0.6$, where $105$ samples out of $180$ have permuted eigenvectors in
+$\spdlie(100)$, the truncation of $A\# H$ is within $0.024$ of $T(G)$ against $0.094$
+for the canonical Karcher mean of the eigenvectors, which then takes $18$~s per
+mean against $7$~ms, while the unaligned chordal mean and the unweighted
+projection mean fail (gaps above $2$).
 
 \begin{table}[ht]
 \caption{Larger instances: weighted Euclidean mean $M_E$ vs Riemannian mean $M_R$

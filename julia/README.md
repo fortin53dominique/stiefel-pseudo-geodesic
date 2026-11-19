@@ -132,6 +132,26 @@ inconnues pour St(100,60).
   affine-invariante (comme le décrit la section 8 du draft) avec des centres log-Cholesky ne garantit pas la
   décroissance de l'objectif.
 
+## M8 — moyennes de Stiefel fondées sur des divergences, pour le diagramme ACP
+
+Choix de Q_τ comparés par l'écart d_AI(λ_τ⁻¹(Λ_τ, Q_τ), T(G)) de M3 (petites tailles dans `resultats/moyennes.txt`,
+St(50,30) et St(100,60) dans `resultats/moyennes_grand.txt`, obtenus par `julia moyennes.jl grand M8` : chaque
+expérience a sa propre graine, la sortie est celle d'une exécution complète) :
+
+- (a) Karcher canonique, signes alignés : référence riemannienne, coûteuse (jusqu'à 18 s par moyenne en St(100,60)) ;
+- (b) polar(S̄) : divergence chordale, mode de Langevin, moyenne projetée de Bouchard et al. ; proche de (a) pour un
+  coût négligeable, mais (b') sans alignement des signes, l'écart est 3,5 à 120 fois plus grand ;
+- (c) vecteurs propres de Σ w Q Qᵀ (projection grassmannienne) : bon sous-espace mais ordre des vecteurs perdu
+  (valeurs propres toutes proches de 1) ; l'ACP relève d'une variété de drapeaux, pas d'une grassmannienne ;
+- (d) vecteurs propres de Σ w Q Λ Qᵀ : l'ordre est rétabli, indépendant des signes, meilleur que (a) partout ;
+- (e) vecteurs propres de A # H (moyenner dans SPD puis tronquer) : meilleur partout, y compris quand les vecteurs
+  propres se permutent (105 échantillons sur 180 en St(100,60), σ = 0,6 : 0,024 contre 0,094 pour (a)), en 7 ms ;
+  favorisé par construction puisque T(G) repose sur G et A # H ≈ G au second ordre.
+
+Conclusion : pour l'ACP de matrices SPD, fermer le diagramme dans SPD (vecteurs et valeurs propres d'une moyenne fondée
+sur une divergence), sans logarithme de Stiefel ni alignement ; la machinerie géodésique de Stiefel ne reste utile que
+pour des données qui sont des repères par nature, avec polar(S̄) comme choix économique.
+
 ## E11 — pourquoi la tripartition divise par deux le nombre de balayages
 
 Linéarisé autour de la géodésique, en courbure constante K, le leapfrog sur m morceaux de longueur d/m
