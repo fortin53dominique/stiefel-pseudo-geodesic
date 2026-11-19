@@ -139,6 +139,8 @@
 \DeclareMathOperator{\connectivity}{\text{con}}
 \DeclareMathOperator{\contract}{\widehat{\connectivity}}
 \DeclareMathOperator{\grad}{\text{grad}}
+\providecommand{\Log}{\operatorname{Log}}
+\providecommand{\Exp}{\operatorname{Exp}}
 \DeclareMathOperator{\hess}{\text{Hess}}
 \DeclareMathOperator{\jacobian}{\mathbf{D}}
 \DeclareMathOperator{\connection}{\nabla}
@@ -705,15 +707,33 @@ Under the fourth parametrization, $\delta=S\omega+\xi S$, we have
 \end{cases}
 \end{align*}
 \end{property}
-such that the solution to geodesic equation takes the
-concise form
+such that the curve
 \begin{align*}
 \begin{cases}
   Y(t)=\exp(t\Xi)S\exp(t\Omega)\in\stiefel(n,p)\\
   Y(0)=S\in\stiefel(n,p),\quad \dot Y(0)=S\Omega+\Xi S\in T_S\stiefel(n,p)
 \end{cases}
 \end{align*}
-since $\exp$ commutes with its argument.
+starts at $S$ with velocity $\Delta=S\Omega+\Xi S$ (since $\exp$ commutes with its argument).
+This curve is a retraction curve, i.e. a quasi-geodesic
+(\hyautoref{thm:quasigeodesic}), but it is {\bf not} a solution of the geodesic
+equation in general: its covariant acceleration is $\Xi Y(t)\Omega$,
+which vanishes if and only if $\Xi S\Omega=0$, e.g. when $\Omega=0$
+(horizontal move) or $\Xi=0$ (rotation within the subspace)
+\cite{KRAKOWSKI201784,BendokatZimmermann2021}.
+The canonical geodesic with $Y(0)=S$ and $\dot Y(0)=\Delta$ is given in
+closed form by a single exponential
+\citep{doi:10.1137/S0895479895290954}
+\begin{align*}
+  Y(t)=\exp\bigl(t(GS\transp-SG\transp)\bigr)S,\quad G=(I-\tinyfrac12SS\transp)\Delta,
+\end{align*}
+or, at a cost $O(np^2)$, with $A=S\transp\Delta\in\solie(p)$ and the
+compact QR decomposition $QR=(I-SS\transp)\Delta$,
+\begin{align*}
+  Y(t)=\begin{bmatrix}S&Q\end{bmatrix}\exp\Bigl(t\begin{bmatrix}A&-R\transp\\R&0\end{bmatrix}\Bigr)\begin{bmatrix}I_p\\0\end{bmatrix}.
+\end{align*}
+Both expressions agree to machine precision, whereas $\exp(\Xi)S\exp(\Omega)$
+departs from them as soon as $\Xi S\Omega\neq 0$.
 As for the velocity equation, using skew-smmetry of $\omega\in\solie(p)$
 and $\xi\in\solie_{SS\transp}(n)\subset\solie(n)$, we get
 \begin{align*}
@@ -742,17 +762,26 @@ S\transp)T_n\biggr)\Vect(\xi)
 \end{align*}
 where $T_p$ and $T_n$ are permutation matrices for transposing
 $\omega\in\solie(p)$ and $\xi\in\solie_{SS^t}(n)$.
-Since $\dot\gamma$ depends on $t$, we have no analytical form for the
-velocity $\delta(t)=S\omega(t)+\xi(t)S$.
+Since $\dot\gamma$ depends on $t$, this system has no closed form
+solution in the fourth parametrization; along the canonical geodesic
+above, however, the velocity is explicit,
+$\dot Y(t)=(GS\transp-SG\transp)Y(t)$.
 Notice that $\dot\xi\transp=\dot\xi$ since $S\transp \dot\xi S$ is symmetric.
 
-As a consequence, given two points $Y_1$, $Y_2\in\stiefel(n,p)$, there may be no
-geodesic between them; to circumvent this difficulty,  quasi-geodesics
+Conversely, given two points $Y_1$, $Y_2\in\stiefel(n,p)$, a
+minimizing geodesic between them always exists, since $\stiefel(n,p)$ is
+compact, hence complete (Hopf--Rinow theorem; see
+\cite{2012arXiv1209.2878H} for the characterization of the cut locus).
+What is missing is a closed form for its initial velocity
+$\Log_{Y_1}(Y_2)$: the Riemannian logarithm is computed iteratively
+\cite{Zimmermann2017,ZimmermannHuper2021}, with guaranteed local
+convergence, within the injectivity radius which is at least $0.89\pi$.
+To circumvent this difficulty, quasi-geodesics
 have been  introduced 
 \begin{theorem}[\cite{Leite18}]\hylabel{thm:quasigeodesic}
   Let $S_1, S_2\in\stiefel(n,p)$, then if
   $\Xi=\half\log((I-2S_2S_2\transp)(I-2S_1S_1\transp))$
-  and $\Omega=\log(S_1\transp \exp(-\Xi)S_2)$
+  and $\Omega=\log(S_1\transp \exp(-\Xi)S_2)$ (both real logarithms are assumed to exist)
   the quasi-geodesic $\beta(t)=\exp(t\Xi)S_1\exp(t\Omega)$ passing through
   $\beta(0)=S_1$ and $\beta(1)=S_2$ has the following properties
   \begin{align*}
@@ -780,12 +809,23 @@ therefore
 \end{align*}
 as expected, yet not apparent in quasi-geodesic $\beta(t)$.
 
-Despite the lack of analytical velocity in $\stiefel(n,p)$ the
-constant speed in quasi-geodesic approximates the distance between two
-points by
+Since the quasi-geodesic $\beta$ is a curve of constant speed joining
+$S_1$ to $S_2$ on $[0,1]$, its length is an upper bound of the distance
 \begin{align*}
-d_{\stiefel(n,p)}(S_1,S_2)\approx\sqrt{-\trace(\tinyfrac12\Omega^2+S_1\transp\Xi^2S_1)}
+d_{\stiefel(n,p)}(S_1,S_2)\leq L(\beta)=\sqrt{-\trace(\tinyfrac12\Omega^2+S_1\transp\Xi^2S_1)},
 \end{align*}
+with equality only if $\beta$ is a minimizing geodesic. Numerically, in
+$\stiefel(6,3)$ (two independent runs of $40$ random pairs), the median
+excess of $L(\beta)$ over the distance is $0.3\%$ to $0.4\%$ for $d=1$ and
+$6\%$ to $20\%$ for $d=2.5$; moreover $\Omega$ has no real
+value whenever $\det(S_1\transp\exp(-\Xi)S_2)=-1$, which occurs for
+$15$ to $23$ pairs out of $40$ at distance $2$ and $32$ to $35$ out of $40$ at distance $2.5$
+(see \hyautoref{sec:omega_issue}).
+The quasi-geodesic also bounds the length of the two-piece broken
+geodesic of \cite{KRAKOWSKI201784}, made of the horizontal geodesic
+$\exp(t\Xi)S_1$ followed by the vertical one $\exp(\Xi)S_1\exp(t\Omega)$:
+with $h^2=-\trace(S_1\transp\Xi^2S_1)$ and $v^2=-\tinyfrac12\trace(\Omega^2)$,
+$d\leq L(\beta)=\sqrt{h^2+v^2}\leq h+v\leq\sqrt2\,L(\beta)$.
 
 
 
@@ -934,6 +974,56 @@ decrease of the gradient squared norm between $S_k$ and $S_{k+1}$
 We consider instead, the least square  problem in Riemannian distances
 $F(S)=\half\sum_l w_l d^2_{\stiefel}(S,S_l)$ subject to $S\in\stiefel(n,p)$
 where $w$ is a convex combination as above.
+Within the injectivity radius, $d^2_{\stiefel}(S,S_l)=\norm{\Log_S(S_l)}^2_{T_S\stiefel(n,p)}$
+and the first variation formula of the energy gives
+$\grad\half d^2_{\stiefel}(\cdot,S_l)(S)=-\Log_S(S_l)$; hence
+\begin{align}
+\grad F(S)=-\sum_l w_l\Log_S(S_l)\hylabel{eq:gradstiefeleuclid}
+\end{align}
+and the minimizers are the fixed points of
+$S\mapsto\Exp_S\bigl(\sum_lw_l\Log_S(S_l)\bigr)$ (Karcher mean).
+
+The quasi-geodesic surrogate $F_q(S)=\half\sum_lw_lL(\beta_l)^2\geq F(S)$, with
+$L(\beta_l)^2=-\trace(\tinyfrac12\Omega_l^2+S\transp\Xi_l^2 S)$,
+$\Xi_l=\tinyfrac12\log((I-2S_lS_l\transp)(I-2SS\transp))$ and
+$\Omega_l=\log(S\transp\exp(-\Xi_l)S_l)$, does not lead to
+$\grad F_q(S)=\sum_l w_l\Xi_lS\Omega_l$ either: this term is
+the covariant acceleration $\covder_t\dot\beta_l$ at $t=0$, a derivative along
+the parameter $t$ of the curve $\beta_l$, not with respect to the base point $S$;
+it vanishes whenever every $\beta_l$ is a geodesic, whatever $S$.
+A finite difference check in $\stiefel(6,3)$ confirms that
+$-\sum_lw_l\Log_S(S_l)$ matches the directional derivatives of $F$ to six
+digits, whereas $\sum_lw_l\Xi_lS\Omega_l$ has the wrong sign in three
+directions out of five. Consequently, neither a Hessian nor a
+Newton--Kantorovich direction can be derived from this term.
+
+\begin{algorithm}[H]
+  \caption{Karcher mean iteration in $\stiefel(n,p)$}
+    \hylabel{algo:conjgradstiefelriemann}
+\textbf{Stiefel-Karcher-mean}$(\set{S_l,w_l}_{l=1}^N,\varepsilon)$\\
+$S_0=\polar(\sum_lw_lS_l)$ /* projected arithmetic mean \cite{Bouchard2025} */\;
+\Repeat{$\norm{\Delta_k}_{T_{S_k}\stiefel(n,p)}<\varepsilon$}{
+$\Delta_k=\sum_lw_l\Log_{S_k}(S_l)=-\grad F(S_k)$ /* \cite{ZimmermannHuper2021} */\;
+$S_{k+1}=\Exp_{S_k}(\Delta_k)$ /* canonical exponential */\;
+}
+\Return($S_{k+1}$)
+\end{algorithm}
+The unit step is natural since the Hessian of $F$ at the minimum equals the
+identity up to curvature terms. In $\stiefel(10,4)$ with $N=16$ points,
+this iteration converges in $4$ to $10$ iterations, and the projected
+arithmetic mean $S_0$ lies at distance $2\cdot10^{-3}$ to $7\cdot10^{-2}$
+of the Karcher mean depending on the dispersion of the points.
+When some $S_l$ lies too far from $S_k$ for the logarithm to converge
+(beyond about $0.8\pi$), $\Log_{S_k}(S_l)$ can be obtained from a
+piecewise geodesic path relaxed by the leapfrog algorithm
+\cite{Noakes1998,Sutti2023} (\hyautoref{sec:piecewisegeodesics}).
+
+\iffalse
+%% ------------------------------------------------------------------
+%% WITHDRAWN (2026-11-19): the gradient sum_l w_l Xi_l S Omega_l below is the
+%% covariant acceleration of the quasi-geodesics, not the gradient of F.
+%% Kept for reference only.
+%% ------------------------------------------------------------------
 Using quasi-geodesics between $S$ and any $S_l$, we have
 $d^2_{\stiefel}(S,S_l)=-\trace(\tinyfrac12\Omega_l^2+S\transp\Xi_l^2 S)$,
 where $\Xi_l=\tinyfrac12\log((I-2S_lS_l\transp)(I-2SS\transp))\in\solie_{SS\transp}(n)$, and
@@ -1105,6 +1195,9 @@ g_k=\dprod{\grad F(S_k)}{\grad F(S_k)}_{T_{S_k}\stiefel(n,p)}=\dprod{\sum_lw_l\X
 g_{k+1}=\dprod{\grad F(S_{k+1})}{\grad F(S_{k+1})}_{T_{S_{k+1}}\stiefel(n,p)}
 \end{cases}
 $
+
+
+\fi
 
 
 \section{Symmetric Definite Positive manifold}\hylabel{sec:sdp}
@@ -1469,6 +1562,13 @@ therefore the existence of a
 principal logarithm of a {\bf symmetric} matrix is raised. Notice that
 orthogonality is easily checked using $\grassmann(n,k)$ property
 $G_1^2=G_1$ and $G_2^2=G_2$.
+Moreover $\det(I-2G_i)=(-1)^k$, so that $(I-2G_2)(I-2G_1)\in SO(n)$: its
+$-1$ eigenvalues have even multiplicity and a real logarithm always exists
+\cite{Culver1966}; it is not unique (no principal logarithm) exactly when
+$-1$ is an eigenvalue, i.e. when some principal angle between the
+subspaces spanned by $S_1$ and $S_2$ equals $\pi/2$, which is the cut locus
+of the Gra{\ss}mann manifold. In the example above, all principal angles
+equal $\pi/2$.
 It is not hard to extend this issue %for the principal logarithm
 to a full row rank case of both $S_1,S_2\in\stiefel(n,p)$ by randomly
 generating such matrices.
@@ -1481,6 +1581,12 @@ As for orthogonality, it follows from quasi-geodesic equation at $t=1$:
 S_2\transp\exp(\Xi)S_1S_1\transp\exp(-\Xi)S_2=S_2\transp(\exp(t\Xi)S_1\exp(t\Omega))=S_2\transp
   S_2=I
 \end{align*}
+An orthogonal matrix has a real logarithm if and only if its determinant
+is $+1$ \cite{Culver1966}. Unlike $(I-2G_2)(I-2G_1)$, the matrix
+$S_1\transp\exp(-\Xi)S_2\in O(p)$ may have determinant $-1$, in which case
+no real $\Omega$ exists and the quasi-geodesic of
+\hyautoref{thm:quasigeodesic} is not defined; this is the origin of the
+failures reported below.
 
 
 In \cite{Fortin2019orthogonal}, the $\svd$ system algorithm is
@@ -1504,6 +1610,22 @@ intermediate Stiefel points (e.g. close to the euclidean mid) until each
 In our preliminary experiments, we observe that it happens that this
 midpoint splitting results with a machine overflow, i.e. no such
 piecewise quasi-geodesics are available for bounding their distance.
+The Euclidean midpoint projected onto the manifold,
+$\polar(\half(S_1+S_2))$, is well defined as long as $S_1+S_2$ has full rank;
+it is exactly the geodesic midpoint for $p=1$ and $p=n$
+\cite[Prop.~6]{DBLP:journals/siammax/GawlikL18}, but for $1<p<n$ it
+approximates the midpoint of the geodesic for the Euclidean (embedded)
+metric up to $O(h^4)$ and the midpoint of the canonical geodesic only up
+to $O(h^2)$, $h=d(S_1,S_2)$ (see \cite[Th.~5]{DBLP:journals/siammax/GawlikL18},
+the projection being a second order retraction for the embedded metric).
+Recursive halving therefore converges to the Euclidean geodesic, whose
+canonical length exceeds the distance by $0.02\%$ to $1.1\%$ in our
+experiments, whatever the number of pieces. Relaxing the nodes of such a
+piecewise geodesic path by canonical midpoints of their neighbours
+(leapfrog algorithm \cite{Noakes1998}, used to initialize multiple
+shooting in \cite{Sutti2023}) converges to a minimizing canonical
+geodesic, including beyond $0.95\pi$ where the logarithm of
+\cite{Zimmermann2017} fails.
 In orthogonal case $\stiefel(n,n)$ where the
 $-1$ eigenvalue does not pose any problem, we encounter the
 numerical expression swell that leads too to an overflow for
@@ -1513,12 +1635,11 @@ It raises the
 issue about the best upper bound of $d^2_{\stiefel}(S,S_l)$, i.e.
 minimizing the sum of the
 distances of a quasi-geodesic path from $S$ to $S_l$.
-If a quasi-geodesic path is retrieved, the Stiefel distance is bounded by above and
-the first piece provides the pair $(\Xi_l,\Omega_l)$
-which is used without any further approximation in the conjugate
-gradient algorithm, since then 
-a geodesic
-emanating from $S$ does not required any endpoint.
+If a quasi-geodesic path is retrieved, the Stiefel distance is bounded by above;
+however the first piece only approximates $\Log_S(S_l)$, which the gradient
+(\hyautoref{eq:gradstiefeleuclid}) requires exactly; once relaxed by
+leapfrog into a geodesic path of $m$ pieces, $\Log_S(S_l)$ equals $m$ times
+the logarithm of its first piece.
 
 \subsection{Cholesky vs $\SDP$~ manifold issues}\hylabel{sec:cholesky_spd}
 As quoted before, the actual geometric mean computation in
@@ -1602,12 +1723,16 @@ the Riemannian geodesic distance between a set of $\spdlie(n)$
 Its application to $\pca$ of second order moments raises three major
 open issues along the K-means algorithm iterations:
 \begin{itemize}
-\item[$\bullet$] computing, if it exists, the principal logarithm of
-  an orthogonal but not $\odd$ symmetric matrix with possibly multiple
-  $-1$ eigenvalue (the remaining eigenvalues being complex conjugates or $+1$),
-\item[$\bullet$] retrieving a piecewise quasi-geodesic path between
-  two points on the $\stiefel(n,p)$ manifold minimizing the sum of
-  the length of each quasi-geodesic piece,
+\item[$\bullet$] handling the logarithm of an orthogonal matrix with
+  $-1$ eigenvalues: a real logarithm exists if and only if its
+  determinant is $+1$ \cite{Culver1966}, and is then not unique; when the
+  determinant is $-1$, the quasi-geodesic of \hyautoref{thm:quasigeodesic}
+  does not exist and the Riemannian logarithm has to be used instead,
+\item[$\bullet$] retrieving the minimizing geodesic between two far apart
+  points of the $\stiefel(n,p)$ manifold, beyond the convergence domain
+  of the Riemannian logarithm (about $0.8\pi$): piecewise geodesic paths
+  obtained by midpoint splitting and relaxed by the leapfrog algorithm
+  \cite{Noakes1998,Sutti2023} converge to it, at a high computational cost,
 \item[$\bullet$] minimizing the sum of the squared
   Riemannian distances to a set of matrices in $\ltrilie^+(n)$
   constrained by two semi-definite positiveness constraints. 
