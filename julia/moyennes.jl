@@ -17,6 +17,12 @@ const STSIZES = GRAND ? [(50, 30), (100, 60)] : [(6, 4), (10, 6)]
 const NSIZES = GRAND ? [50, 100] : [6, 10]
 const EUCL = !GRAND                 # Karcher pour la métrique euclidienne de Stiefel (petites tailles seulement)
 const STMETRICS = EUCL ? [:canonical, :euclidean] : [:canonical]
+const KTOL = GRAND ? 1e-10 : 1e-12   # tolérance de Karcher SPD : 1e-12 atteint la précision machine pour n = 100
+karcher(Ps, w) = karcher_spd(Ps, w; tol = KTOL)
+# dispersions : σ total ; en grande taille, aussi σ · √(dim/55), même dispersion par direction que pour n = 10
+spdsigmas(n) = GRAND ? vcat([(σ, "") for σ in [0.2, 0.5, 1.0, 2.0]],
+                            [(σ * sqrt(n * (n + 1) / 2 / 55), @sprintf(" (≡ %.1f pour n=10)", σ)) for σ in [0.2, 0.5, 1.0, 2.0]]) :
+                       [(σ, "") for σ in [0.2, 0.5, 1.0, 2.0]]
 const NPTS, NTRIALS = 10, 20
 
 frob(X, Y) = norm(X - Y)
@@ -62,21 +68,21 @@ if "M1" in WHICH
         EUCL && report_m1(@sprintf("St(%d,%d) σ=%.1f euclidienne", n, p, σ), re)
     end
     println("-- SPD : ME = A = Σ w_l P_l ; MR = Karcher affine-invariant (initialisé en A)")
-    for n in NSIZES, σ in [0.2, 0.5, 1.0, 2.0]
+    for n in NSIZES, (σ, lab) in spdsigmas(n)
         rows = []
         for _ in 1:NTRIALS
             C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
             Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
             tE = @elapsed (ME = mean_euclid_spd(Ps, w))
-            tR = @elapsed ((MR, it) = karcher_spd(Ps, w))
+            tR = @elapsed ((MR, it) = karcher(Ps, w))
             FR(M) = objective(dist_spd, M, Ps, w); FE(M) = objective(frob, M, Ps, w)
             push!(rows, (disp = sqrt(2FR(MR)), dEMR = dist_spd(ME, MR), FR_E = FR(ME), FR_R = FR(MR),
                          FE_R = FE(MR), FE_E = FE(ME), it = it, tR = tR, tE = tE))
         end
-        report_m1(@sprintf("SPD(%d) σ=%.1f", n, σ), rows)
+        report_m1(@sprintf("SPD(%d) σ=%s%s", n, GRAND ? @sprintf("%.2f", σ) : @sprintf("%.1f", σ), lab), rows)
     end
     println("-- Cholesky : ME = L̄ = Σ w_l L_l ; MR = moyenne log-Cholesky (forme close, Lin 2019)")
-    for n in NSIZES, σ in [0.2, 0.5, 1.0, 2.0]
+    for n in NSIZES, (σ, lab) in spdsigmas(n)
         rows = []
         for _ in 1:NTRIALS
             C = cholesky(Symmetric(randspd(n; rng = rng))).L |> Matrix; w = dirichlet(NPTS; rng = rng)
@@ -87,7 +93,7 @@ if "M1" in WHICH
             push!(rows, (disp = sqrt(2FR(MR)), dEMR = dist_chol(ME, MR), FR_E = FR(ME), FR_R = FR(MR),
                          FE_R = FE(MR), FE_E = FE(ME), it = 0, tR = tR, tE = tE))
         end
-        report_m1(@sprintf("L⁺(%d) σ=%.1f", n, σ), rows)
+        report_m1(@sprintf("L⁺(%d) σ=%s%s", n, GRAND ? @sprintf("%.2f", σ) : @sprintf("%.1f", σ), lab), rows)
     end
 end
 
@@ -107,7 +113,7 @@ if "M2" in WHICH
             A = mean_euclid_spd(Ps, w); H = harmonic_spd(Ps, w)
             Lb = mean_euclid_chol(Ls, w); Mc = mean_logchol(Ls, w)
             geo = sum(w[l] * logdet(Ps[l]) for l in 1:NPTS)
-            for (k, M) in [("G", karcher_spd(Ps, w)[1]), ("L̄L̄ᵀ", Lb * Lb'), ("MMᵀ", Mc * Mc')]
+            for (k, M) in [("G", karcher(Ps, w)[1]), ("L̄L̄ᵀ", Lb * Lb'), ("MMᵀ", Mc * Mc')]
                 loewner_ge(A, M)[1] || (viol[k][1] += 1)
                 loewner_ge(M, H)[1] || (viol[k][2] += 1)
                 push!(ldet[k], logdet(M) - geo)
@@ -144,7 +150,7 @@ if "M3" in WHICH
             C = Symmetric(V * Diagonal(λc) * V')   # spectre bien séparé
             w = dirichlet(NPTS; rng = rng)
             Ps = [exp_spd(Matrix(C), randtangent_spd(Matrix(C); len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
-            G = karcher_spd(Ps, w)[1]
+            G = karcher(Ps, w)[1]
             Ls = [Matrix(cholesky(Symmetric(P)).L) for P in Ps]; Mc = mean_logchol(Ls, w)
             Es = [eigen(Symmetric(P); sortby = x -> -x) for P in Ps]
             Qs = [E.vectors[:, 1:p] for E in Es]
@@ -182,7 +188,7 @@ if "M4" in WHICH
         L1 = [6.0 0; -1 4]; L2 = [8.0 0; -6 4]; w = [0.5, 0.5]; Ps = [L1 * L1', L2 * L2']
         A = mean_euclid_spd(Ps, w); H = harmonic_spd(Ps, w)
         Lb = mean_euclid_chol([L1, L2], w); Mc = mean_logchol([L1, L2], w)
-        for (k, X) in [("L̄L̄ᵀ, L̄ = (L₁+L₂)/2 (calcul du draft)", Lb * Lb'), ("MMᵀ, M log-Cholesky", Mc * Mc'), ("G affine-invariant", karcher_spd(Ps, w)[1])]
+        for (k, X) in [("L̄L̄ᵀ, L̄ = (L₁+L₂)/2 (calcul du draft)", Lb * Lb'), ("MMᵀ, M log-Cholesky", Mc * Mc'), ("G affine-invariant", karcher(Ps, w)[1])]
             @printf("%-40s : λ(A − X) = [%8.4f, %8.4f]   λ(X − H) = [%8.4f, %8.4f]\n", k, eigvals(Symmetric(A - X))..., eigvals(Symmetric(X - H))...)
         end
         @printf("A − L̄L̄ᵀ − ¼(L₁−L₂)(L₁−L₂)ᵀ = %.1e  (en général A − L̄L̄ᵀ = Σ w_l (L_l − L̄)(L_l − L̄)ᵀ ⪰ 0)\n",
@@ -236,7 +242,7 @@ if "M5" in WHICH
             λa = sum(w[l] * Λs[l] for l in 1:NPTS); λg = exp.(sum(w[l] * log.(Λs[l]) for l in 1:NPTS))
             λh = 1 ./ sum(w[l] ./ Λs[l] for l in 1:NPTS)
             Lb = mean_euclid_chol(Ls, w); Mc = mean_logchol(Ls, w)
-            Ms = Dict("A" => mean_euclid_spd(Ps, w), "G" => karcher_spd(Ps, w)[1], "L̄L̄ᵀ" => Lb * Lb', "MMᵀ" => Mc * Mc', "H" => harmonic_spd(Ps, w))
+            Ms = Dict("A" => mean_euclid_spd(Ps, w), "G" => karcher(Ps, w)[1], "L̄L̄ᵀ" => Lb * Lb', "MMᵀ" => Mc * Mc', "H" => harmonic_spd(Ps, w))
             λ = Dict(k => sort(eigvals(Symmetric(Ms[k])); rev = true) for k in names)
             for k in names
                 push!(dG[k], maximum(abs.(log.(λ[k]) - log.(λ["G"])))); push!(dg[k], maximum(abs.(log.(λ[k]) - log.(λg))))
