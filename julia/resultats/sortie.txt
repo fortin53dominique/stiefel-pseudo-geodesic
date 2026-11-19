@@ -250,29 +250,38 @@ K=16 ℓ=0.15 θ=0.6 : L_traj=2.4000 d_e=1.8907 | D&C m=1,4,16 : 1.8907 1.8907 1
 σ=1.1  itérations 10  d_e(moyenne projetée, Karcher) 6.3e-02
 
 === E9. Tripartition (a, b projetés en 1/3, 2/3) + leapfrog vs D&C 4 morceaux + leapfrog
-d=2.0 D&C 4 morceaux : balayages méd   50 max   55 | L−Lmin max 4.4e-16 | ‖Exp(Log)−B‖ max 3.3e-11 |   22.1 ms | non-conv 0/10
-d=2.0 tripartition    : balayages méd   26 max   28 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.1e-11 |    8.9 ms | non-conv 0/10
-d=2.8 D&C 4 morceaux : balayages méd  107 max  178 | L−Lmin max 4.4e-16 | ‖Exp(Log)−B‖ max 2.7e-11 |   66.8 ms | non-conv 0/10
-d=2.8 tripartition    : balayages méd   51 max   84 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 9.9e-12 |   31.3 ms | non-conv 0/10
-d=3.0 D&C 4 morceaux : balayages méd  174 max  765 | L−Lmin max 3.1e-15 | ‖Exp(Log)−B‖ max 2.6e-11 |  127.9 ms | non-conv 0/10
-d=3.0 tripartition    : balayages méd   80 max  345 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.2e-11 |   48.3 ms | non-conv 0/10
-d=3.3 D&C 4 morceaux : balayages méd  106 max  427 | L−Lmin max 2.7e-15 | ‖Exp(Log)−B‖ max 2.8e-11 |   67.1 ms | non-conv 0/10
-d=3.3 tripartition    : balayages méd   50 max  194 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.0e-11 |   50.1 ms | non-conv 0/10
+d=2.0 D&C 4 morceaux : balayages méd   50 max   55 | L−Lmin max 4.4e-16 | ‖Exp(Log)−B‖ max 3.3e-11 |   25.0 ms | non-conv 0/10
+d=2.0 tripartition    : balayages méd   26 max   28 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.1e-11 |    9.7 ms | non-conv 0/10
+d=2.8 D&C 4 morceaux : balayages méd  107 max  178 | L−Lmin max 4.4e-16 | ‖Exp(Log)−B‖ max 2.7e-11 |   72.9 ms | non-conv 0/10
+d=2.8 tripartition    : balayages méd   51 max   84 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 9.9e-12 |   29.2 ms | non-conv 0/10
+d=3.0 D&C 4 morceaux : balayages méd  174 max  765 | L−Lmin max 3.1e-15 | ‖Exp(Log)−B‖ max 2.6e-11 |  114.9 ms | non-conv 0/10
+d=3.0 tripartition    : balayages méd   80 max  345 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.2e-11 |   47.0 ms | non-conv 0/10
+d=3.3 D&C 4 morceaux : balayages méd  106 max  427 | L−Lmin max 2.7e-15 | ‖Exp(Log)−B‖ max 2.8e-11 |   59.7 ms | non-conv 0/10
+d=3.3 tripartition    : balayages méd   50 max  194 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.0e-11 |   26.8 ms | non-conv 0/10
 
 === E10. Tripartition : leapfrog vs pas de Newton sur (a, b), Log_a A + Log_a b = 0, Log_b a + Log_b B = 0
-d=2.0 leapfrog                : logs méd    51 max    56 | L−Lmin max 2.0e-15 | ‖Exp(Log)−B‖ max 1.1e-11 |   10.2 ms méd,    13.1 max | échecs 0/10
-d=2.0 Newton seul             : logs méd   404 max   404 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 4.7e-12 |   63.3 ms méd,    81.0 max | échecs 0/10
-d=2.0 leapfrog→1e-2 + Newton  : logs méd   212 max   212 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 4.0e-12 |   43.1 ms méd,    53.1 max | échecs 0/10
-d=2.0 leapfrog→1e-1 + Newton  : logs méd   308 max   308 | L−Lmin max 2.2e-15 | ‖Exp(Log)−B‖ max 1.1e-10 |   35.8 ms méd,    40.0 max | échecs 0/10
-d=2.8 leapfrog                : logs méd   102 max   168 | L−Lmin max 2.7e-15 | ‖Exp(Log)−B‖ max 9.9e-12 |   32.6 ms méd,    50.1 max | échecs 0/10
-d=2.8 Newton seul             : logs méd   554 max  3100 | L−Lmin max 4.8e+00 | ‖Exp(Log)−B‖ max 2.6e+00 |   96.1 ms méd,  1642.1 max | échecs 1/10
-d=2.8 leapfrog→1e-2 + Newton  : logs méd   318 max   322 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 3.2e-13 |   48.9 ms méd,    87.4 max | échecs 0/10
-d=2.8 leapfrog→1e-1 + Newton  : logs méd   410 max   410 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 2.2e-13 |   59.7 ms méd,    80.0 max | échecs 0/10
-d=3.0 leapfrog                : logs méd   161 max   690 | L−Lmin max 2.2e-15 | ‖Exp(Log)−B‖ max 1.2e-11 |   44.3 ms méd,   231.5 max | échecs 0/10
-d=3.0 Newton seul             : logs méd   704 max  1704 | L−Lmin max 2.7e-03 | ‖Exp(Log)−B‖ max 6.6e-12 |  112.3 ms méd,   336.5 max | échecs 0/10
-d=3.0 leapfrog→1e-2 + Newton  : logs méd   321 max  1214 | L−Lmin max 2.7e-03 | ‖Exp(Log)−B‖ max 5.9e-11 |   57.8 ms méd,   181.7 max | échecs 0/10
-d=3.0 leapfrog→1e-1 + Newton  : logs méd   410 max  3106 | L−Lmin max 4.0e-02 | ‖Exp(Log)−B‖ max 2.1e-02 |   67.1 ms méd,   520.9 max | échecs 1/10
-d=3.3 leapfrog                : logs méd    99 max   388 | L−Lmin max 1.3e-15 | ‖Exp(Log)−B‖ max 1.0e-11 |   37.5 ms méd,   207.9 max | échecs 0/10
-d=3.3 Newton seul             : logs méd   704 max  3100 | L−Lmin max 4.5e+00 | ‖Exp(Log)−B‖ max 2.1e+00 |  160.3 ms méd,  1628.0 max | échecs 1/10
-d=3.3 leapfrog→1e-2 + Newton  : logs méd   323 max   470 | L−Lmin max 3.1e-15 | ‖Exp(Log)−B‖ max 4.4e-12 |   61.5 ms méd,    99.6 max | échecs 0/10
-d=3.3 leapfrog→1e-1 + Newton  : logs méd   414 max   710 | L−Lmin max 7.7e-02 | ‖Exp(Log)−B‖ max 1.4e-12 |   67.4 ms méd,   118.3 max | échecs 0/10
+d=2.0 leapfrog                : logs méd    51 max    56 | L−Lmin max 2.0e-15 | ‖Exp(Log)−B‖ max 1.1e-11 |   10.8 ms méd,    26.5 max | échecs 0/10
+d=2.0 Newton seul             : logs méd   404 max   404 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 4.7e-12 |   47.2 ms méd,    55.8 max | échecs 0/10
+d=2.0 leapfrog→1e-2 + Newton  : logs méd   212 max   212 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 4.0e-12 |   26.0 ms méd,    33.5 max | échecs 0/10
+d=2.0 leapfrog→1e-1 + Newton  : logs méd   308 max   308 | L−Lmin max 2.2e-15 | ‖Exp(Log)−B‖ max 1.1e-10 |   35.7 ms méd,    39.4 max | échecs 0/10
+d=2.8 leapfrog                : logs méd   102 max   168 | L−Lmin max 2.7e-15 | ‖Exp(Log)−B‖ max 9.9e-12 |   34.4 ms méd,    69.9 max | échecs 0/10
+d=2.8 Newton seul             : logs méd   554 max  3100 | L−Lmin max 4.8e+00 | ‖Exp(Log)−B‖ max 2.6e+00 |   86.9 ms méd,  1613.4 max | échecs 1/10
+d=2.8 leapfrog→1e-2 + Newton  : logs méd   318 max   322 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 3.2e-13 |   49.5 ms méd,    51.4 max | échecs 0/10
+d=2.8 leapfrog→1e-1 + Newton  : logs méd   410 max   410 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 2.2e-13 |   60.7 ms méd,    96.1 max | échecs 0/10
+d=3.0 leapfrog                : logs méd   161 max   690 | L−Lmin max 2.2e-15 | ‖Exp(Log)−B‖ max 1.2e-11 |   53.8 ms méd,   267.7 max | échecs 0/10
+d=3.0 Newton seul             : logs méd   704 max  1704 | L−Lmin max 2.7e-03 | ‖Exp(Log)−B‖ max 6.6e-12 |  121.0 ms méd,   320.5 max | échecs 0/10
+d=3.0 leapfrog→1e-2 + Newton  : logs méd   321 max  1214 | L−Lmin max 2.7e-03 | ‖Exp(Log)−B‖ max 5.9e-11 |   52.5 ms méd,   195.0 max | échecs 0/10
+d=3.0 leapfrog→1e-1 + Newton  : logs méd   410 max  3106 | L−Lmin max 4.0e-02 | ‖Exp(Log)−B‖ max 2.1e-02 |   88.2 ms méd,   673.9 max | échecs 1/10
+d=3.3 leapfrog                : logs méd    99 max   388 | L−Lmin max 1.3e-15 | ‖Exp(Log)−B‖ max 1.0e-11 |   26.1 ms méd,   123.8 max | échecs 0/10
+d=3.3 Newton seul             : logs méd   704 max  3100 | L−Lmin max 4.5e+00 | ‖Exp(Log)−B‖ max 2.1e+00 |  135.5 ms méd,  1695.7 max | échecs 1/10
+d=3.3 leapfrog→1e-2 + Newton  : logs méd   323 max   470 | L−Lmin max 3.1e-15 | ‖Exp(Log)−B‖ max 4.4e-12 |   78.0 ms méd,   109.5 max | échecs 0/10
+d=3.3 leapfrog→1e-1 + Newton  : logs méd   414 max   710 | L−Lmin max 7.7e-02 | ‖Exp(Log)−B‖ max 1.4e-12 |   84.0 ms méd,   121.1 max | échecs 0/10
+
+=== E11. Taux de contraction du leapfrog (m = 4 et m = 3 morceaux) vs modèle ρ_m = (cos(π/m)/cos(√K d/m))²
+modèle plat : ρ_3 = 0.250, ρ_4 = 0.500, rapport des balayages ln ρ_3 / ln ρ_4 = 2.00 ; limite au point conjugué 2.31
+d=0.3 : ρ_4 mesuré 0.501 | ρ_3 mesuré 0.251 | √K d ajusté 0.21 | ρ_3 prédit 0.251 | rapport mesuré 2.00, prédit 2.00 (10/10 paires)
+d=1.0 : ρ_4 mesuré 0.522 | ρ_3 mesuré 0.270 | √K d ajusté 0.83 | ρ_3 prédit 0.270 | rapport mesuré 2.02, prédit 2.01 (10/10 paires)
+d=2.0 : ρ_4 mesuré 0.635 | ρ_3 mesuré 0.389 | √K d ajusté 1.92 | ρ_3 prédit 0.388 | rapport mesuré 2.09, prédit 2.08 (10/10 paires)
+d=2.8 : ρ_4 mesuré 0.856 | ρ_3 mesuré 0.708 | √K d ajusté 2.80 | ρ_3 prédit 0.708 | rapport mesuré 2.22, prédit 2.22 (10/10 paires)
+d=3.0 : ρ_4 mesuré 0.948 | ρ_3 mesuré 0.885 | √K d ajusté 3.03 | ρ_3 prédit 0.885 | rapport mesuré 2.27, prédit 2.28 (10/10 paires)
+d=3.3 : ρ_4 mesuré 0.801 | ρ_3 mesuré 0.613 | √K d ajusté 2.64 | ρ_3 prédit 0.616 | rapport mesuré 2.18, prédit 2.19 (10/10 paires)

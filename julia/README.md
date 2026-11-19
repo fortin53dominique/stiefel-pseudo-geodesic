@@ -3,7 +3,7 @@
 - `StiefelGeo.jl` : module (exp/log canoniques, exp euclidienne, quasi-géodésiques de Silva Leite
   sous forme économique Bendokat–Zimmermann, projection polaire, subdivision D&C, trajectoires brisées ; métrique euclidienne :
   `exp_e`, `log_e` (tir de Gauss–Newton), `dist_e`, `karcher_mean`).
-- `experiences.jl` : expériences E1–E10 du rapport (E8 : métrique euclidienne, choix du projet ; E9 : tripartition + leapfrog ; E10 : Newton sur la tripartition, résultat négatif). `julia experiences.jl` (tout) ou `julia experiences.jl E5`.
+- `experiences.jl` : expériences E1–E10 du rapport (E8 : métrique euclidienne, choix du projet ; E9 : tripartition + leapfrog ; E10 : Newton sur la tripartition, résultat négatif ; E11 : taux de contraction du leapfrog et modèle de Gauss–Seidel). `julia experiences.jl` (tout) ou `julia experiences.jl E5`.
   Les tableaux s'affichent ; E5 écrit aussi `resultats/E5.csv`.
 - Dépendances : bibliothèque standard uniquement (LinearAlgebra, Random, Printf, Statistics).
 
@@ -14,6 +14,27 @@ les tirages aléatoires diffèrent, donc pas les décimales.
 `resultats/sortie.txt` a été produit avec Julia 1.13.4. `resultats/E9_julia-1.10.9.txt` est une seconde exécution
 d'E9 sur un autre poste (Julia 1.10.9) : le flux aléatoire de `MersenneTwister` diffère selon la version de Julia,
 donc les paires tirées et les nombres de balayages diffèrent ; les fourchettes citées dans le draft couvrent les deux.
+
+## E11 — pourquoi la tripartition divise par deux le nombre de balayages
+
+Linéarisé autour de la géodésique, en courbure constante K, le leapfrog sur m morceaux de longueur d/m
+est un Gauss–Seidel sur un opérateur tridiagonal (déplacer une extrémité de δ déplace le milieu de
+δ / (2 cos(√K d/m)), champs de Jacobi), de taux de contraction
+
+    ρ_m = ( cos(π/m) / cos(√K d/m) )²
+
+- plat : ρ_3 = 1/4, ρ_4 = 1/2, donc exactement deux fois moins de balayages (ln ρ_3 / ln ρ_4 = 2) ;
+- près du point conjugué (√K d → π) : ρ_m → 1 pour tout m (ralentissement observé), et le rapport tend
+  vers 4 tan(π/3) / (3 tan(π/4)) ≈ 2.31 ;
+- en ajustant √K d sur ρ_4 mesuré, le modèle prédit ρ_3 mesuré à 3 décimales près pour d de 0.3 à 3.3
+  (rapports 2.00 à 2.27) ;
+- moins de morceaux convergent plus vite, mais chaque milieu demande un log sur 2d/m : m = 3 est le plus
+  petit nombre de morceaux pour lequel ce log reste plus court que d.
+
+Près du cut locus, d²(X, Y) = min_k ℓ_k(X, Y)² sur les familles de géodésiques joignant X et Y : le choix
+de branche devient combinatoire, d'où les écarts observés (moins de balayages à d = 3.3 qu'à d = 3,
+convergence vers une géodésique plus courte que 3.3, √K d ajusté plus faible, non-convergence isolée ;
+convergence de Newton vers une géodésique non minimale en E10).
 
 ## Pistes explorées, non retenues (hors draft)
 
