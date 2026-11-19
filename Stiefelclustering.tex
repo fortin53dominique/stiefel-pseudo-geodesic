@@ -1524,9 +1524,10 @@ is a close substitute for Riemannian barycenters in $\stiefel(n,p)$
 arithmetic means as the dispersion grows \cite{Arsigny2007}; the log-Cholesky
 mean has a closed form whose determinant is the geometric mean of the
 determinants \cite{lin2019riemannian}. The observations that we did not find in
-the literature are empirical: the systematic violation of $H\preceq MM\transp$
+the literature are: the systematic violation of $H\preceq MM\transp$
 by the log-Cholesky mean while $MM\transp\preceq A$ and Weyl's ordering of the
-eigenvalues almost always hold, the growth with the dimension of the gap
+eigenvalues almost always hold, which a second order expansion explains
+(\hyautoref{prop:aghmsecond}), the growth with the dimension of the gap
 between the arithmetic and affine invariant means at equal dispersion per
 direction, and the behaviour of the $\pca$ diagram of \hyautoref{fig:spdstiefel}.
 
@@ -1644,6 +1645,75 @@ $10$ & $2.0$ & 0 & 0 & 0 & 17 & 1 & 19 & $0.038$--$0.430$\\
 \hline
 \end{tabular}
 \end{table}
+
+\paragraph{Second order analysis}
+These violations are explained by a second order expansion around the
+Euclidean mean $\bar L=\sum_lw_lL_l$ of the Cholesky factors. Let
+$Z_l=\bar L\inv(L_l-\bar L)$, which is lower triangular with
+$\sum_lw_lZ_l=0$, let $\varepsilon=\max_l\norm{Z_l}$, $\mathbb E=\sum_lw_l(\cdot)$,
+$\Delta=\diag(\mathbb E[(Z_l)_{ii}^2])$, and $\bar L=\diag(\bar L)(I+N)$ with
+$N$ strictly lower triangular.
+\begin{proposition}\hylabel{prop:aghmsecond}
+With $W=\half(I+N)\inv\Delta$ and $B=\mathbb E[Z\transp Z+Z^2+(Z^2)\transp]$,
+\begin{align*}
+A-\bar L\bar L\transp&=\bar L\,\mathbb E[ZZ\transp]\,\bar L\transp\succeq0,\\
+A-H&=\bar L\,\mathbb E[(Z+Z\transp)^2]\,\bar L\transp+O(\varepsilon^3),\\
+\bar L\bar L\transp-H&=\bar L\,B\,\bar L\transp+O(\varepsilon^3),\\
+MM\transp-H&=\bar L\,(B-W-W\transp)\,\bar L\transp+O(\varepsilon^3),\\
+A-MM\transp&=\bar L\,(\mathbb E[ZZ\transp]+W+W\transp)\,\bar L\transp+O(\varepsilon^3),\\
+G&=\tinyfrac12(A+H)+O(\varepsilon^3),
+\end{align*}
+where $M$ is the log-Cholesky mean and $G$ the affine invariant mean.
+\end{proposition}
+\begin{proof}
+Since $L_l=\bar L(I+Z_l)$, $P_l=\bar L(I+X_l)\bar L\transp$ with
+$X_l=S_l+Z_lZ_l\transp$ and $S_l=Z_l+Z_l\transp$, $\mathbb E[S]=0$. Hence
+$A=\bar L(I+\mathbb E[ZZ\transp])\bar L\transp$ exactly, and
+$\sum_lw_l(I+X_l)\inv=I-\mathbb E[ZZ\transp]+\mathbb E[S^2]+O(\varepsilon^3)$, so that
+$H=\bar L(I+\mathbb E[ZZ\transp]-\mathbb E[S^2])\bar L\transp+O(\varepsilon^3)$;
+the first three identities follow, with
+$B=\mathbb E[S^2]-\mathbb E[ZZ\transp]$. The diagonal of $L_l$ is
+$\diag(\bar L)(I+\diag(Z_l))$, and
+$\sum_lw_l\log(1+(Z_l)_{ii})=-\half\mathbb E[(Z_l)_{ii}^2]+O(\varepsilon^3)$, so that
+$M=\bar L-\half\diag(\bar L)\Delta+O(\varepsilon^3)=\bar L(I-W)+O(\varepsilon^3)$,
+since $\bar L\inv\diag(\bar L)=(I+N)\inv$; this gives the next two identities.
+Finally, the affine invariant mean commutes with the congruence by $\bar L$,
+and the mean of the $I+X_l$ is $\exp(\mathbb E[\log(I+X_l)])+O(\varepsilon^3)$,
+the commutators in the fixed point equation being of order $\varepsilon^3$;
+since $\mathbb E[\log(I+X_l)]=\mathbb E[ZZ\transp]-\half\mathbb E[S^2]+O(\varepsilon^3)$,
+$G=\bar L(I+\mathbb E[ZZ\transp]-\half\mathbb E[S^2])\bar L\transp+O(\varepsilon^3)
+=\tinyfrac12(A+H)+O(\varepsilon^3)$.
+\end{proof}
+The congruence by $\bar L$ preserving Loewner order, the signs are read on the
+matrices between $\bar L$ and $\bar L\transp$. $B=\mathbb E[(Z+Z\transp)^2]-\mathbb E[ZZ\transp]$
+is a difference of positive semi-definite matrices, which needs not be positive
+semi-definite: $H\preceq\bar L\bar L\transp$ may fail at second order already, and
+$H\preceq MM\transp$ fails more often since, when $\bar L$ is diagonal,
+$W+W\transp=\Delta\succeq0$ is subtracted from $B$. For instance, in $\ltrilie^+(2)$
+with $\bar L$ diagonal and $Z_l=\begin{bmatrix}0&0\\c_l&b_l\end{bmatrix}$,
+\begin{align*}
+B=\begin{bmatrix}\mathbb E[c^2]&2\mathbb E[bc]\\2\mathbb E[bc]&3\mathbb E[b^2]\end{bmatrix},\quad
+B-\Delta=\begin{bmatrix}\mathbb E[c^2]&2\mathbb E[bc]\\2\mathbb E[bc]&2\mathbb E[b^2]\end{bmatrix},
+\end{align*}
+so that $H\not\preceq\bar L\bar L\transp$ as soon as the correlation of $b$ and $c$
+exceeds $\sqrt3/2\simeq0.866$ in absolute value, and $H\not\preceq MM\transp$ as soon as
+it exceeds $1/\sqrt2\simeq0.707$: a strong correlation between a diagonal and an
+off-diagonal perturbation suffices, and such pairs abound as $n$ grows. On the
+contrary, $\mathbb E[ZZ\transp]+W+W\transp\succeq0$ when $\bar L$ is diagonal, whence
+$MM\transp\preceq A$ at second order; it was positive semi-definite in all our draws.
+Since all the means equal $\bar L\bar L\transp+O(\varepsilon^2)$, the gaps between
+their eigenvalues are $u_i\transp(\cdot)u_i+O(\varepsilon^3)$ for the eigenvectors
+$u_i$ of $\bar L\bar L\transp$ and the second order terms above: Weyl's ordering only
+requires these $n$ quadratic forms to be nonnegative, whereas Loewner order
+requires all of them, which explains why the former holds when the latter fails.
+Numerically (experiment M6 of \texttt{julia/moyennes.jl}), the second order terms
+match the exact differences with a relative error decreasing like $\varepsilon$, the
+signs of $\lambda_{\min}(B)$ and $\lambda_{\min}(B-W-W\transp)$ predict the
+violations of $H\preceq\bar L\bar L\transp$ and $H\preceq MM\transp$ in $239$ draws out
+of $240$ ($n=6$, $10$ and $50$), and both correlation thresholds are recovered.
+The second order expansion of the means in $\spdlie(n)$ is classical; to our
+knowledge, its use to explain the failure of the $\aghm$ inequality for the
+Cholesky means is new, but we have not searched the literature exhaustively.
 
 \paragraph{Spectra}
 All the singular values of a Stiefel matrix equal one; in $\stiefel(n,p)$ we
@@ -2192,7 +2262,7 @@ $\stiefel(n,p)$ but not in $\spdlie(n)$, where the arithmetic mean departs
 from the affine invariant mean as the dispersion grows, and even more so
 in larger dimensions at equal dispersion per direction; that the affine
 invariant mean is the only one fulfilling the $\aghm$ inequality in Loewner
-order, although the spectra of both Cholesky means are closer to its
+order, as a second order expansion explains (\hyautoref{prop:aghmsecond}), although the spectra of both Cholesky means are closer to its
 spectrum than those of the arithmetic and harmonic means; and that the
 $\pca$ diagram commutes up to an error growing with the dispersion and with
 eigenvector permutations.

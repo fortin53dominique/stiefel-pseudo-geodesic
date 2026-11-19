@@ -1,5 +1,5 @@
 # Moyennes pondérées euclidienne vs riemannienne sur Stiefel, SPD et Cholesky (objectif du draft).
-# Usage :  julia moyennes.jl            (M1–M5, petites tailles)
+# Usage :  julia moyennes.jl            (M1–M6, petites tailles)
 #          julia moyennes.jl M2          (une seule)
 #          julia moyennes.jl grand [M1…]  (grandes tailles)
 # Petites tailles : St(6,4), St(10,6) ; SPD(6), SPD(10) ; L⁺(6), L⁺(10).
@@ -12,7 +12,7 @@ include("MoyennesGeo.jl")
 using .StiefelGeo, .MoyennesGeo, LinearAlgebra, Random, Printf, Statistics
 
 const GRAND = "grand" in ARGS
-const WHICH = (a = filter(!=("grand"), ARGS); isempty(a) ? ["M1", "M2", "M3", "M4", "M5"] : a)
+const WHICH = (a = filter(!=("grand"), ARGS); isempty(a) ? ("grand" in ARGS ? ["M1", "M2", "M3", "M4", "M5"] : ["M1", "M2", "M3", "M4", "M5", "M6"]) : a)
 const STSIZES = GRAND ? [(50, 30), (100, 60)] : [(6, 4), (10, 6)]
 const NSIZES = GRAND ? [50, 100] : [6, 10]
 const EUCL = !GRAND                 # Karcher pour la métrique euclidienne de Stiefel (petites tailles seulement)
@@ -257,5 +257,59 @@ if "M5" in WHICH
         for k in names; @printf("%s %.3f, ", k, mid(dg[k])); end
         @printf("| λ(A) vs λ_a %.3f, λ(H) vs λ_h %.3f | Weyl violé : L̄L̄ᵀ %d/%d, MMᵀ %d/%d | L⁺ : log diag(L̄) − log diag(M) max méd %.3f\n",
                 mid(ga), mid(gh), weyl["L̄L̄ᵀ"], NTRIALS, weyl["MMᵀ"], NTRIALS, mid(dL))
+    end
+end
+
+# ------------------------------------------------------------------ M6 : développement au second ordre (inégalité AGHM des moyennes de Cholesky)
+# Z_l = L̄⁻¹(L_l − L̄), E = Σ w_l (·), Δ = diag(E[Z_ii²]), W = L̄⁻¹ V, V = ½ diag(L̄) Δ, B = E[ZᵀZ + Z² + (Z²)ᵀ] :
+#   A − L̄L̄ᵀ = L̄ E[ZZᵀ] L̄ᵀ (exact) ; A − H ≈ L̄ E[(Z+Zᵀ)²] L̄ᵀ ; L̄L̄ᵀ − H ≈ L̄ B L̄ᵀ ;
+#   MMᵀ − H ≈ L̄ (B − W − Wᵀ) L̄ᵀ ; A − MMᵀ ≈ L̄ (E[ZZᵀ] + W + Wᵀ) L̄ᵀ ; G ≈ (A + H)/2   (erreurs O(ε³))
+if "M6" in WHICH
+    println("\n=== M6. Développement au second ordre de A, H, L̄L̄ᵀ, MMᵀ, G autour de L̄L̄ᵀ (Z_l = L̄⁻¹(L_l − L̄) d'ordre ε)")
+    let
+        sy(X) = (X + X') / 2
+        function brackets(Ls, w)
+            Lb = mean_euclid_chol(Ls, w); N = length(Ls)
+            Zs = [Lb \ (Ls[l] - Lb) for l in 1:N]
+            E(f) = sum(w[l] * f(Zs[l]) for l in 1:N)
+            EZZ = E(Z -> Z * Z'); ES2 = E(Z -> (Z + Z')^2); B = E(Z -> Z' * Z + Z^2 + (Z^2)')
+            V = Diagonal(sum(w[l] * diag(Ls[l] - Lb) .^ 2 for l in 1:N) ./ (2 .* diag(Lb))); W = Lb \ V
+            return (Lb = Lb, EZZ = EZZ, ES2 = ES2, B = B, BM = B - W - W', AM = EZZ + W + W')
+        end
+        rng = MersenneTwister(600)
+        println("-- (a) erreur relative entre la différence exacte et le terme d'ordre 2 (doit décroître comme ε)")
+        n = 6; L0 = Matrix(cholesky(Symmetric(randspd(n; rng = rng))).L); w = dirichlet(10; rng = rng)
+        Xs = [tril(randn(rng, n, n)) for _ in 1:10]
+        for ε in [1e-1, 1e-2, 1e-3]
+            Ls = [L0 + ε * X for X in Xs]; Ps = [L * L' for L in Ls]
+            A = mean_euclid_spd(Ps, w); H = harmonic_spd(Ps, w); M = mean_logchol(Ls, w); G = karcher(Ps, w)[1]
+            b = brackets(Ls, w); L = b.Lb; r(X, Y) = norm(X - Y) / norm(Y)
+            @printf("ε=%.0e : A−H %.1e | A−L̄L̄ᵀ %.1e | L̄L̄ᵀ−H %.1e | MMᵀ−H %.1e | A−MMᵀ %.1e | G−(A+H)/2 rapporté à ‖A−H‖ %.1e\n", ε,
+                    r(A - H, L * b.ES2 * L'), r(A - L * L', L * b.EZZ * L'), r(L * L' - H, L * b.B * L'),
+                    r(M * M' - H, L * b.BM * L'), r(A - M * M', L * b.AM * L'), norm(G - (A + H) / 2) / norm(A - H))
+        end
+        println("-- (b) violations de H ⪯ M prédites par le signe de λ_min(B) et λ_min(B − W − Wᵀ) (données SPD, L_l = chol(P_l), 20 tirages)")
+        for n in [6, 10, 50], σ in [0.05, 0.2]
+            vL = vM = pL = pM = okL = okM = 0; negAM = 0
+            for _ in 1:20
+                C = randspd(n; rng = rng); w = dirichlet(10; rng = rng)
+                Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:10]
+                Ls = [Matrix(cholesky(Symmetric(P)).L) for P in Ps]
+                H = harmonic_spd(Ps, w); Lb = mean_euclid_chol(Ls, w); M = mean_logchol(Ls, w); b = brackets(Ls, w)
+                aL = !loewner_ge(Lb * Lb', H)[1]; aM = !loewner_ge(M * M', H)[1]
+                qL = eigmin(Symmetric(sy(b.B))) < 0; qM = eigmin(Symmetric(sy(b.BM))) < 0
+                vL += aL; vM += aM; pL += qL; pM += qM; okL += (aL == qL); okM += (aM == qM)
+                negAM += eigmin(Symmetric(sy(b.AM))) < -1e-14 * norm(b.EZZ)
+            end
+            @printf("n=%2d σ=%.2f : H⋠L̄L̄ᵀ %2d (prédites %2d, accord %2d/20) | H⋠MMᵀ %2d (prédites %2d, accord %2d/20) | E[ZZᵀ]+W+Wᵀ non ⪰ 0 : %d/20\n",
+                    n, σ, vL, pL, okL, vM, pM, okM, negAM)
+        end
+        println("-- (c) 2×2, L̄ diagonale, Z = [0 0; c b] : seuils prédits |corr(b,c)| > √3/2 ≈ 0.866 (L̄L̄ᵀ) et > 1/√2 ≈ 0.707 (MMᵀ)")
+        for ρ in [0.6, 0.69, 0.72, 0.85, 0.88, 0.95]
+            N = 2000; u = randn(rng, N); v = randn(rng, N); bb = u .- mean(u); c = ρ * u + sqrt(1 - ρ^2) * v; c .-= mean(c)
+            w = fill(1 / N, N); Ls = [Diagonal([2.0, 1.0]) + 1e-3 * [0.0 0; c[l] bb[l]] for l in 1:N]
+            Ps = [L * L' for L in Ls]; H = harmonic_spd(Ps, w); Lb = mean_euclid_chol(Ls, w); M = mean_logchol(Ls, w)
+            @printf("corr(b,c) = %.3f : H⋠L̄L̄ᵀ %-5s  H⋠MMᵀ %-5s\n", cor(bb, c), !loewner_ge(Lb * Lb', H)[1], !loewner_ge(M * M', H)[1])
+        end
     end
 end

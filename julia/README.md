@@ -19,7 +19,7 @@ donc les paires tirées et les nombres de balayages diffèrent ; les fourchettes
 
 `MoyennesGeo.jl` : SPD(n) avec la métrique affine-invariante du draft (Exp, Log, distance, moyenne de
 Karcher, moyenne harmonique) et L⁺(n) avec la métrique log-Cholesky de Lin (2019) (Exp, distance, moyenne
-en forme close). `julia moyennes.jl` (M1–M5, environ 1 min) ; sortie dans `resultats/moyennes.txt`.
+en forme close). `julia moyennes.jl` (M1–M6, environ 1 min) ; sortie dans `resultats/moyennes.txt`.
 Tailles St(6,4), St(10,6), SPD(6), SPD(10), L⁺(6), L⁺(10) ; N = 10 points, poids de Dirichlet(1), 20 tirages.
 
 Moyennes comparées :
@@ -53,6 +53,12 @@ Moyennes comparées :
   λ_g des spectres (Λ_τ du draft) n'est pas le spectre de G (écart jusqu'à 0,33 pour σ = 2) ; l'ordre de
   Weyl λ_i(H) ≤ λ_i(M) ≤ λ_i(A) tient toujours pour L̄L̄ᵀ et échoue au plus 2 fois sur 20 pour MMᵀ ;
   λ(L) = diag(L), et diag(L̄) (arithmétique) dépasse diag(M) (géométrique) d'au plus 0,022 en log (médiane).
+- **M6 — développement au second ordre (proposition 7.1 du draft).** Avec Z_l = L̄⁻¹(L_l − L̄), E = Σ w_l (·),
+  Δ = diag(E[Z_ii²]), W = ½(I+N)⁻¹Δ (L̄ = diag(L̄)(I+N)) et B = E[ZᵀZ + Z² + (Z²)ᵀ] :
+  A − L̄L̄ᵀ = L̄E[ZZᵀ]L̄ᵀ (exact), A − H ≈ L̄E[(Z+Zᵀ)²]L̄ᵀ, L̄L̄ᵀ − H ≈ L̄BL̄ᵀ, MMᵀ − H ≈ L̄(B−W−Wᵀ)L̄ᵀ,
+  A − MMᵀ ≈ L̄(E[ZZᵀ]+W+Wᵀ)L̄ᵀ, G ≈ (A+H)/2, à O(ε³) près. B est une différence de matrices ⪰ 0, d'où les
+  violations de H ⪯ M ; en 2×2 (L̄ diagonale, Z = [0 0; c b]), seuils |corr(b,c)| > √3/2 pour L̄L̄ᵀ et > 1/√2
+  pour MMᵀ. Vérifié : erreur relative en O(ε), violations prédites dans 239 tirages sur 240, seuils retrouvés.
 - **M4 — deux affirmations du draft (section Cholesky).**
   - le contre-exemple AGHM calcule L̄ = (L₁+L₂)/2, la moyenne euclidienne de Cholesky et non la moyenne
     log-Cholesky ; A ⪰ L̄L̄ᵀ y est vrai (A − L̄L̄ᵀ = ¼(L₁−L₂)(L₁−L₂)ᵀ, d'où le « −1e-16 ») et seul H ⪯ L̄L̄ᵀ
