@@ -1745,8 +1745,9 @@ $10$ & $6$ & $0.90$ & $0.6$ & $0.052$ & $0.035$ & $0.752$ & $0.1032$ & $0.0917$ 
 
 \paragraph{Larger instances}
 The same experiments were run on $\stiefel(50,30)$, $\stiefel(100,60)$,
-$\spdlie(50)$, $\spdlie(100)$, $\ltrilie^+(50)$ and $\ltrilie^+(100)$
-(\texttt{julia} \texttt{moyennes.jl} \texttt{grand}, output \url{julia/resultats/moyennes_grand.txt}),
+$\spdlie(50)$, $\spdlie(100)$, $\ltrilie^+(50)$ and
+$\ltrilie^+(100)$\footnote{Script \texttt{julia/moyennes.jl} with option \texttt{grand};
+output in \texttt{julia/resultats/moyennes\_grand.txt}.},
 the Riemannian mean in $\stiefel(n,p)$ being computed for the canonical metric
 only: the logarithm of the Euclidean metric, by shooting with a finite difference
 Jacobian, would involve about $4200$ unknowns in $\stiefel(100,60)$.
