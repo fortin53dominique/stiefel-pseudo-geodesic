@@ -15,6 +15,50 @@ les tirages aléatoires diffèrent, donc pas les décimales.
 d'E9 sur un autre poste (Julia 1.10.9) : le flux aléatoire de `MersenneTwister` diffère selon la version de Julia,
 donc les paires tirées et les nombres de balayages diffèrent ; les fourchettes citées dans le draft couvrent les deux.
 
+## Moyennes pondérées euclidienne vs riemannienne (`moyennes.jl`, objectif du draft)
+
+`MoyennesGeo.jl` : SPD(n) avec la métrique affine-invariante du draft (Exp, Log, distance, moyenne de
+Karcher, moyenne harmonique) et L⁺(n) avec la métrique log-Cholesky de Lin (2019) (Exp, distance, moyenne
+en forme close). `julia moyennes.jl` (M1–M5, environ 1 min) ; sortie dans `resultats/moyennes.txt`.
+Tailles St(6,4), St(10,6), SPD(6), SPD(10), L⁺(6), L⁺(10) ; N = 10 points, poids de Dirichlet(1), 20 tirages.
+
+Moyennes comparées :
+
+| variété | moyenne euclidienne ME | moyenne riemannienne MR |
+|---|---|---|
+| St(n,p) | polar(Σ w_l S_l), minimiseur exact (Procrustes) | Karcher, métrique canonique (draft) et euclidienne (E8) |
+| SPD(n) | A = Σ w_l P_l | Karcher affine-invariant |
+| L⁺(n) | L̄ = Σ w_l L_l | log-Cholesky, forme close |
+
+- **M1 — écart entre ME et MR.** d_R(ME, MR) rapporté à la dispersion, en médiane :
+  - L⁺(n) : 1 % à 9 % ; excès d'objectif F_R(ME)/F_R(MR) − 1 ≤ 1 % ;
+  - St(n,p) : 1 % à 12 % (canonique), 0,1 % à 6 % (euclidienne) ; excès ≤ 1,3 % ;
+  - SPD(n) : 3 % à 43 % ; excès jusqu'à 19 % pour σ = 2, la moyenne arithmétique est alors un mauvais substitut.
+  Karcher : 3 à 16 itérations ; 0,5 à 3 ms pour SPD, 4 à 31 ms pour Stiefel canonique, 18 à 200 ms pour Stiefel
+  euclidienne (log par tir), contre quelques µs à 0,04 ms pour les moyennes euclidiennes.
+- **M2 — inégalité AGHM (Loewner) H ⪯ M ⪯ A.** G (affine-invariant) la satisfait toujours, avec
+  det G = Π det(P_l)^{w_l}. L̄L̄ᵀ ⪯ A toujours, car A − L̄L̄ᵀ = Σ w_l (L_l − L̄)(L_l − L̄)ᵀ, mais H ⪯ L̄L̄ᵀ échoue
+  dans 8 à 20 tirages sur 20. La moyenne log-Cholesky MMᵀ a le bon déterminant mais viole H ⪯ M dans
+  15 à 20 tirages sur 20 (et une fois M ⪯ A).
+- **M3 — diagramme du draft (ACP).** SPD → (Λ, Q ∈ St(n,p)) → moyennes → λ_τ⁻¹, avec τ ≈ 0,9. L'écart à la
+  troncature T(G) de la moyenne G vaut 0,002 à 0,1 et croît avec σ ; la moyenne de Karcher canonique de Q est
+  la plus proche, mais l'écart entre les trois choix de Q_τ est faible. Des vecteurs propres se permutent
+  dès σ = 0,6 (40 échantillons sur 180 pour n = 10), ce qui dégrade la commutation.
+- **M5 — spectres.** Toutes les valeurs singulières d'une matrice de Stiefel valent 1 ; on compare donc
+  σ(S̄), S̄ = Σ w_l S_l, et les angles principaux entre ME = polar(S̄) et MR (cos θ_i = σ_i(MEᵀMR)).
+  σ_min(S̄) descend jusqu'à 0,37 (St(6,4), σ = 1,1) : la projection polaire se dégrade et l'angle principal
+  max entre ME et MR, inférieur à 6° en médiane, atteint alors 25° à 29°. Pour SPD et Cholesky (valeurs
+  propres triées, écart max_i |log λ_i(M) − log λ_i(·)|) : les spectres des deux moyennes de Cholesky sont
+  2 à 3 fois plus proches de λ(G) que ceux de A et H ; la moyenne géométrique composante par composante
+  λ_g des spectres (Λ_τ du draft) n'est pas le spectre de G (écart jusqu'à 0,33 pour σ = 2) ; l'ordre de
+  Weyl λ_i(H) ≤ λ_i(M) ≤ λ_i(A) tient toujours pour L̄L̄ᵀ et échoue au plus 2 fois sur 20 pour MMᵀ ;
+  λ(L) = diag(L), et diag(L̄) (arithmétique) dépasse diag(M) (géométrique) d'au plus 0,022 en log (médiane).
+- **M4 — deux affirmations du draft (section Cholesky).**
+  - le contre-exemple AGHM calcule L̄ = (L₁+L₂)/2, la moyenne euclidienne de Cholesky et non la moyenne
+    log-Cholesky ; A ⪰ L̄L̄ᵀ y est vrai (A − L̄L̄ᵀ = ¼(L₁−L₂)(L₁−L₂)ᵀ, d'où le « −1e-16 ») et seul H ⪯ L̄L̄ᵀ
+    échoue ; la vraie moyenne log-Cholesky viole aussi H ⪯ M (λ_min = −0,248), la conclusion tient ;
+  - d_L⁺(L,K) ≠ d_SPD(LLᵀ,KKᵀ) pour la métrique affine-invariante : rapport entre 0,45 et 1,26.
+
 ## E11 — pourquoi la tripartition divise par deux le nombre de balayages
 
 Linéarisé autour de la géodésique, en courbure constante K, le leapfrog sur m morceaux de longueur d/m

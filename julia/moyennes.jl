@@ -1,0 +1,244 @@
+# Moyennes pondérées euclidienne vs riemannienne sur Stiefel, SPD et Cholesky (objectif du draft).
+# Usage :  julia moyennes.jl            (M1, M2, M3, M4, M5)
+#          julia moyennes.jl M2          (une seule)
+# Tailles : St(6,4), St(10,6) ; SPD(6), SPD(10) ; L⁺(6), L⁺(10). N = 10 points, poids de Dirichlet(1).
+
+include("StiefelGeo.jl")
+include("MoyennesGeo.jl")
+using .StiefelGeo, .MoyennesGeo, LinearAlgebra, Random, Printf, Statistics
+
+const WHICH = isempty(ARGS) ? ["M1", "M2", "M3", "M4", "M5"] : ARGS
+const NPTS, NTRIALS = 10, 20
+
+frob(X, Y) = norm(X - Y)
+q(x, a) = quantile(x, a)
+mid(x) = median(x)
+
+# moyennes de Stiefel : euclidienne (facteur polaire de la moyenne pondérée), riemanniennes canonique et euclidienne (Karcher)
+stiefel_euclid(Ss, w) = polarproj(sum(w[l] * Ss[l] for l in eachindex(Ss)))[1]
+dist_c1(X, Y) = dist_c(X, Y)[1]
+dist_e1(X, Y) = dist_e(X, Y)[1]
+
+"Une ligne de M1 : comparaison de la moyenne euclidienne ME et de la moyenne riemannienne MR."
+function report_m1(label, rows)
+    rel   = [r.dEMR / r.disp for r in rows]
+    exR   = [r.FR_E / r.FR_R - 1 for r in rows]
+    exE   = [r.FE_R / r.FE_E - 1 for r in rows]
+    its   = [r.it for r in rows]; tR = [r.tR for r in rows]; tE = [r.tE for r in rows]
+    @printf("%-34s | disp %.3f | d(ME,MR)/disp méd %.2e max %.2e | F_R(ME)/F_R(MR)−1 méd %.1e max %.1e | F_E(MR)/F_E(ME)−1 méd %.1e | it. %4.1f | t_R %7.2f ms, t_E %5.3f ms\n",
+            label, mid([r.disp for r in rows]), mid(rel), maximum(rel), mid(exR), maximum(exR), mid(exE), mid(its), 1000mid(tR), 1000mid(tE))
+end
+
+# ------------------------------------------------------------------ M1 : distance entre moyennes et sous-optimalité croisée
+if "M1" in WHICH
+    println("\n=== M1. Moyenne euclidienne ME vs riemannienne MR : d_R(ME,MR) / dispersion, excès d'objectif croisé, coût")
+    println("    dispersion = (Σ w_l d_R²(MR, X_l))^½ ; F_R, F_E = ½ Σ w_l d² (distance riemannienne, Frobenius) ; médianes sur $NTRIALS tirages de $NPTS points")
+    rng = MersenneTwister(100)
+    println("-- Stiefel : ME = polar(Σ w_l S_l) ; MR = Karcher (canonique : draft ; euclidienne : choix d'E8)")
+    for (n, p) in [(6, 4), (10, 6)], σ in [0.2, 0.5, 0.8, 1.1]
+        rc, re = [], []
+        for _ in 1:NTRIALS
+            C = randstiefel(n, p; rng = rng); w = dirichlet(NPTS; rng = rng)
+            Ss = [exp_c(C, randtangent(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+            tE = @elapsed (ME = stiefel_euclid(Ss, w))
+            FE(M) = objective(frob, M, Ss, w)
+            for (metric, d, out) in [(:canonical, dist_c1, rc), (:euclidean, dist_e1, re)]
+                tR = @elapsed ((MR, it) = karcher_mean(Ss; w = w, metric = metric))
+                FR(M) = objective(d, M, Ss, w)
+                push!(out, (disp = sqrt(2FR(MR)), dEMR = d(ME, MR), FR_E = FR(ME), FR_R = FR(MR),
+                            FE_R = FE(MR), FE_E = FE(ME), it = it, tR = tR, tE = tE))
+            end
+        end
+        report_m1(@sprintf("St(%d,%d) σ=%.1f canonique", n, p, σ), rc)
+        report_m1(@sprintf("St(%d,%d) σ=%.1f euclidienne", n, p, σ), re)
+    end
+    println("-- SPD : ME = A = Σ w_l P_l ; MR = Karcher affine-invariant (initialisé en A)")
+    for n in [6, 10], σ in [0.2, 0.5, 1.0, 2.0]
+        rows = []
+        for _ in 1:NTRIALS
+            C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
+            Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+            tE = @elapsed (ME = mean_euclid_spd(Ps, w))
+            tR = @elapsed ((MR, it) = karcher_spd(Ps, w))
+            FR(M) = objective(dist_spd, M, Ps, w); FE(M) = objective(frob, M, Ps, w)
+            push!(rows, (disp = sqrt(2FR(MR)), dEMR = dist_spd(ME, MR), FR_E = FR(ME), FR_R = FR(MR),
+                         FE_R = FE(MR), FE_E = FE(ME), it = it, tR = tR, tE = tE))
+        end
+        report_m1(@sprintf("SPD(%d) σ=%.1f", n, σ), rows)
+    end
+    println("-- Cholesky : ME = L̄ = Σ w_l L_l ; MR = moyenne log-Cholesky (forme close, Lin 2019)")
+    for n in [6, 10], σ in [0.2, 0.5, 1.0, 2.0]
+        rows = []
+        for _ in 1:NTRIALS
+            C = cholesky(Symmetric(randspd(n; rng = rng))).L |> Matrix; w = dirichlet(NPTS; rng = rng)
+            Ls = [exp_chol(C, randtangent_chol(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+            tE = @elapsed (ME = mean_euclid_chol(Ls, w))
+            tR = @elapsed (MR = mean_logchol(Ls, w))
+            FR(M) = objective(dist_chol, M, Ls, w); FE(M) = objective(frob, M, Ls, w)
+            push!(rows, (disp = sqrt(2FR(MR)), dEMR = dist_chol(ME, MR), FR_E = FR(ME), FR_R = FR(MR),
+                         FE_R = FE(MR), FE_E = FE(ME), it = 0, tR = tR, tE = tE))
+        end
+        report_m1(@sprintf("L⁺(%d) σ=%.1f", n, σ), rows)
+    end
+end
+
+# ------------------------------------------------------------------ M2 : inégalité AGHM (ordre de Loewner) et déterminant
+if "M2" in WHICH
+    println("\n=== M2. Inégalité AGHM au sens de Loewner, H ⪯ M ⪯ A, pour les moyennes à valeurs SPD (mêmes données SPD, L_l = chol(P_l))")
+    println("    A arithmétique, H harmonique ; G = Karcher affine-invariant ; L̄L̄ᵀ = Cholesky euclidienne ; MM ᵀ = log-Cholesky")
+    println("    violations de M ⪯ A / H ⪯ M sur $NTRIALS tirages ; écart max |log det M − Σ w_l log det P_l| (moyenne géométrique des déterminants)")
+    rng = MersenneTwister(200)
+    for n in [6, 10], σ in [0.2, 0.5, 1.0, 2.0]
+        viol = Dict(k => [0, 0] for k in ("G", "L̄L̄ᵀ", "MMᵀ"))
+        ldet = Dict(k => Float64[] for k in ("G", "L̄L̄ᵀ", "MMᵀ"))
+        for _ in 1:NTRIALS
+            C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
+            Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+            Ls = [Matrix(cholesky(Symmetric(P)).L) for P in Ps]
+            A = mean_euclid_spd(Ps, w); H = harmonic_spd(Ps, w)
+            Lb = mean_euclid_chol(Ls, w); Mc = mean_logchol(Ls, w)
+            geo = sum(w[l] * logdet(Ps[l]) for l in 1:NPTS)
+            for (k, M) in [("G", karcher_spd(Ps, w)[1]), ("L̄L̄ᵀ", Lb * Lb'), ("MMᵀ", Mc * Mc')]
+                loewner_ge(A, M)[1] || (viol[k][1] += 1)
+                loewner_ge(M, H)[1] || (viol[k][2] += 1)
+                push!(ldet[k], logdet(M) - geo)
+            end
+        end
+        @printf("SPD(%2d) σ=%.1f | ", n, σ)
+        for k in ("G", "L̄L̄ᵀ", "MMᵀ")
+            @printf("%s : M⋠A %2d/%d, H⋠M %2d/%d, log det M − géo ∈ [%+.1e, %+.1e] | ", k, viol[k][1], NTRIALS, viol[k][2], NTRIALS,
+                    minimum(ldet[k]), maximum(ldet[k]))
+        end
+        println()
+    end
+end
+
+# ------------------------------------------------------------------ M3 : diagramme du draft (ACP) sur données SPD communes
+if "M3" in WHICH
+    println("\n=== M3. Diagramme du draft : SPD(n) → (Λ, Q ∈ St(n,p)) → moyennes → λ_τ⁻¹, comparé à la moyenne G dans SPD(n)")
+    println("    Λ_τ = moyenne géométrique pondérée des valeurs propres (composante par composante) ; Q_τ = moyenne de Stiefel des p premiers")
+    println("    vecteurs propres (signes alignés sur Q_1) ; complément isotrope de valeur propre = moyenne géométrique des n−p dernières.")
+    println("    T(G) = même reconstruction appliquée à G (troncature seule) ; le diagramme commute si λ_τ⁻¹(Λ_τ, Q_τ) ≈ T(G).")
+    println("    τ = part de la trace portée par les p premières valeurs propres du centre.")
+    rng = MersenneTwister(300)
+    function recon(Λ, Q, n, p)
+        lr = exp(mean(log.(Λ[p+1:n])))
+        return Q * Diagonal(Λ[1:p]) * Q' + lr * (I - Q * Q')
+    end
+    for (n, p) in [(6, 4), (10, 6)], σ in [0.1, 0.3, 0.6]
+        res = Dict(k => Float64[] for k in ("A", "MMᵀ", "trG", "QE", "QRc", "QRe", "tQE", "tQRc", "tQRe"))
+        τs = Float64[]
+        swaps = 0
+        for _ in 1:NTRIALS
+            V = Matrix(qr(randn(rng, n, n)).Q)
+            λc = exp.(range(1.5, -1.5; length = n)); push!(τs, sum(λc[1:p]) / sum(λc))
+            C = Symmetric(V * Diagonal(λc) * V')   # spectre bien séparé
+            w = dirichlet(NPTS; rng = rng)
+            Ps = [exp_spd(Matrix(C), randtangent_spd(Matrix(C); len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+            G = karcher_spd(Ps, w)[1]
+            Ls = [Matrix(cholesky(Symmetric(P)).L) for P in Ps]; Mc = mean_logchol(Ls, w)
+            Es = [eigen(Symmetric(P); sortby = x -> -x) for P in Ps]
+            Qs = [E.vectors[:, 1:p] for E in Es]
+            for l in 2:NPTS
+                permuted = false
+                for j in 1:p
+                    s = dot(Qs[l][:, j], Qs[1][:, j])
+                    abs(s) < 1 / sqrt(2) && (permuted = true)
+                    s < 0 && (Qs[l][:, j] .*= -1)
+                end
+                swaps += permuted
+            end
+            Λτ = exp.(sum(w[l] * log.(Es[l].values) for l in 1:NPTS))
+            EG = eigen(Symmetric(G); sortby = x -> -x)
+            push!(res["A"], dist_spd(mean_euclid_spd(Ps, w), G))
+            push!(res["MMᵀ"], dist_spd(Mc * Mc', G))
+            TG = recon(EG.values, EG.vectors[:, 1:p], n, p)
+            push!(res["trG"], dist_spd(TG, G))
+            for (k, Qτ) in [("QE", stiefel_euclid(Qs, w)), ("QRc", karcher_mean(Qs; w = w, metric = :canonical)[1]),
+                            ("QRe", karcher_mean(Qs; w = w, metric = :euclidean)[1])]
+                R = recon(Λτ, Qτ, n, p)
+                push!(res[k], dist_spd(R, G)); push!(res["t" * k], dist_spd(R, TG))
+            end
+        end
+        @printf("SPD(%2d), St(%2d,%d) τ=%.2f σ=%.1f | d_AI(·,G) méd. : A %.3f, log-Chol %.3f, T(G) %.3f | d_AI(λ_τ⁻¹, T(G)) méd. : Q_τ euclidienne %.4f, Karcher canonique %.4f, Karcher euclidienne %.4f | vecteurs propres permutés %d/%d échantillons\n",
+                n, n, p, mid(τs), σ, mid(res["A"]), mid(res["MMᵀ"]), mid(res["trG"]), mid(res["tQE"]), mid(res["tQRc"]), mid(res["tQRe"]), swaps, NTRIALS * (NPTS - 1))
+    end
+end
+
+# ------------------------------------------------------------------ M4 : vérification de deux affirmations du draft (section Cholesky)
+if "M4" in WHICH
+    let
+        println("\n=== M4. Vérifications : contre-exemple AGHM du draft et isométrie supposée entre L⁺(n) et SPD(n)")
+        L1 = [6.0 0; -1 4]; L2 = [8.0 0; -6 4]; w = [0.5, 0.5]; Ps = [L1 * L1', L2 * L2']
+        A = mean_euclid_spd(Ps, w); H = harmonic_spd(Ps, w)
+        Lb = mean_euclid_chol([L1, L2], w); Mc = mean_logchol([L1, L2], w)
+        for (k, X) in [("L̄L̄ᵀ, L̄ = (L₁+L₂)/2 (calcul du draft)", Lb * Lb'), ("MMᵀ, M log-Cholesky", Mc * Mc'), ("G affine-invariant", karcher_spd(Ps, w)[1])]
+            @printf("%-40s : λ(A − X) = [%8.4f, %8.4f]   λ(X − H) = [%8.4f, %8.4f]\n", k, eigvals(Symmetric(A - X))..., eigvals(Symmetric(X - H))...)
+        end
+        @printf("A − L̄L̄ᵀ − ¼(L₁−L₂)(L₁−L₂)ᵀ = %.1e  (en général A − L̄L̄ᵀ = Σ w_l (L_l − L̄)(L_l − L̄)ᵀ ⪰ 0)\n",
+                norm(A - Lb * Lb' - (L1 - L2) * (L1 - L2)' / 4))
+        rng = MersenneTwister(400)
+        for n in [6, 10]
+            r = Float64[]
+            for _ in 1:200
+                L = Matrix(cholesky(Symmetric(randspd(n; rng = rng))).L); K = Matrix(cholesky(Symmetric(randspd(n; rng = rng))).L)
+                push!(r, dist_chol(L, K) / dist_spd(L * L', K * K'))
+            end
+            @printf("n=%2d : d_logChol(L,K) / d_AI(LLᵀ,KKᵀ) sur 200 paires : min %.3f, médiane %.3f, max %.3f (une isométrie donnerait 1)\n",
+                    n, minimum(r), median(r), maximum(r))
+        end
+    end
+end
+
+# ------------------------------------------------------------------ M5 : spectres des moyennes
+if "M5" in WHICH
+    println("\n=== M5. Spectres des moyennes : valeurs singulières (Stiefel), valeurs propres (SPD, Cholesky)")
+    println("-- Stiefel : σ(S̄), S̄ = Σ w_l S_l (σ_i(polar(S̄)) = 1) ; angles principaux θ_i entre ME = polar(S̄) et MR, cos θ_i = σ_i(MEᵀ MR)")
+    rng = MersenneTwister(500)
+    for (n, p) in [(6, 4), (10, 6)], σ in [0.2, 0.5, 0.8, 1.1]
+        smin, smax, θc, θe = Float64[], Float64[], Float64[], Float64[]
+        for _ in 1:NTRIALS
+            C = randstiefel(n, p; rng = rng); w = dirichlet(NPTS; rng = rng)
+            Ss = [exp_c(C, randtangent(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+            sv = svdvals(sum(w[l] * Ss[l] for l in 1:NPTS)); push!(smin, minimum(sv)); push!(smax, maximum(sv))
+            ME = stiefel_euclid(Ss, w)
+            for (metric, out) in [(:canonical, θc), (:euclidean, θe)]
+                MR = karcher_mean(Ss; w = w, metric = metric)[1]
+                push!(out, rad2deg(acos(clamp(minimum(svdvals(ME' * MR)), -1, 1))))
+            end
+        end
+        @printf("St(%2d,%d) σ=%.1f | σ(S̄) : min méd %.3f [plus petit %.3f], max méd %.3f | angle principal max (ME, MR) méd [max] : canonique %.2f° [%.2f°], euclidienne %.2f° [%.2f°]\n",
+                n, p, σ, mid(smin), minimum(smin), mid(smax), mid(θc), maximum(θc), mid(θe), maximum(θe))
+    end
+    println("-- SPD et Cholesky (mêmes données) : λ des moyennes A, G, L̄L̄ᵀ, MMᵀ, H comparées aux moyennes composante par composante")
+    println("   des spectres des P_l (arithmétique λ_a, géométrique λ_g du draft, harmonique λ_h) ; écarts en max_i |log λ_i(M) − log λ_i(réf)|.")
+    println("   Weyl : λ_i(H) ≤ λ_i(M) ≤ λ_i(A) pour tout i (plus faible que Loewner) ; L⁺ : λ(L) = diag(L), diag(L̄) = moy. arithm. ≥ diag(M) = moy. géom.")
+    for n in [6, 10], σ in [0.2, 0.5, 1.0, 2.0]
+        names = ("A", "G", "L̄L̄ᵀ", "MMᵀ", "H")
+        dG = Dict(k => Float64[] for k in names); dg = Dict(k => Float64[] for k in names); weyl = Dict(k => 0 for k in names)
+        ga, gh, dL = Float64[], Float64[], Float64[]
+        for _ in 1:NTRIALS
+            C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
+            Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+            Ls = [Matrix(cholesky(Symmetric(P)).L) for P in Ps]
+            Λs = [sort(eigvals(Symmetric(P)); rev = true) for P in Ps]
+            λa = sum(w[l] * Λs[l] for l in 1:NPTS); λg = exp.(sum(w[l] * log.(Λs[l]) for l in 1:NPTS))
+            λh = 1 ./ sum(w[l] ./ Λs[l] for l in 1:NPTS)
+            Lb = mean_euclid_chol(Ls, w); Mc = mean_logchol(Ls, w)
+            Ms = Dict("A" => mean_euclid_spd(Ps, w), "G" => karcher_spd(Ps, w)[1], "L̄L̄ᵀ" => Lb * Lb', "MMᵀ" => Mc * Mc', "H" => harmonic_spd(Ps, w))
+            λ = Dict(k => sort(eigvals(Symmetric(Ms[k])); rev = true) for k in names)
+            for k in names
+                push!(dG[k], maximum(abs.(log.(λ[k]) - log.(λ["G"])))); push!(dg[k], maximum(abs.(log.(λ[k]) - log.(λg))))
+                all(λ["H"] .* (1 - 1e-10) .<= λ[k] .<= λ["A"] .* (1 + 1e-10)) || (weyl[k] += 1)
+            end
+            push!(ga, maximum(abs.(log.(λa) - log.(λ["A"])))); push!(gh, maximum(abs.(log.(λh) - log.(λ["H"]))))
+            push!(dL, maximum(log.(diag(Lb)) - log.(diag(Mc))))
+        end
+        @printf("SPD(%2d) σ=%.1f | écart à λ(G) méd : ", n, σ)
+        for k in ("A", "L̄L̄ᵀ", "MMᵀ", "H"); @printf("%s %.3f, ", k, mid(dG[k])); end
+        @printf("| écart à λ_g méd : ")
+        for k in names; @printf("%s %.3f, ", k, mid(dg[k])); end
+        @printf("| λ(A) vs λ_a %.3f, λ(H) vs λ_h %.3f | Weyl violé : L̄L̄ᵀ %d/%d, MMᵀ %d/%d | L⁺ : log diag(L̄) − log diag(M) max méd %.3f\n",
+                mid(ga), mid(gh), weyl["L̄L̄ᵀ"], NTRIALS, weyl["MMᵀ"], NTRIALS, mid(dL))
+    end
+end
