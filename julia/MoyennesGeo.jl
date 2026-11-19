@@ -67,16 +67,27 @@ harmonic_spd(Ps, w) = symm(inv(symm(sum(w[l] * inv(Ps[l]) for l in eachindex(Ps)
 """
     karcher_spd(Ps, w; tol, maxit) -> (G, itérations)
 
-Moyenne riemannienne (affine-invariante) : point fixe G ← Exp_G(Σ w_l Log_G P_l), initialisé par A.
-Arrêt quand ‖G^-½ (Σ w_l Log_G P_l) G^-½‖_F < tol (norme riemannienne du gradient).
+Moyenne riemannienne (affine-invariante) : point fixe G ← Exp_G(t Σ w_l Log_G P_l), initialisé par A.
+Pas t = 1, divisé par 2 (jusqu'à 1/64) tant que la norme du gradient ne décroît pas : le pas unité
+oscille pour des points très dispersés. Arrêt quand ‖G^-½ (Σ w_l Log_G P_l) G^-½‖_F < tol.
 """
 function karcher_spd(Ps, w; tol = 1e-12, maxit = 200)
-    G = mean_euclid_spd(Ps, w)
-    for k in 0:maxit
-        Ri = spdfun(x -> 1 / sqrt(x), G); R = spdfun(sqrt, G)
+    function grad(G)
+        Ri = spdfun(x -> 1 / sqrt(x), G)
         S = sum(w[l] * spdfun(log, Ri * Ps[l] * Ri) for l in eachindex(Ps))   # gradient en coordonnées G^-½·G^-½
-        norm(S) < tol && return G, k
-        G = symm(R * spdfun(exp, S) * R)
+        return S, norm(S)
+    end
+    G = mean_euclid_spd(Ps, w); S, nrm = grad(G)
+    for k in 0:maxit
+        nrm < tol && return G, k
+        R = spdfun(sqrt, G); t = 1.0
+        while true
+            Gn = symm(R * spdfun(exp, t * S) * R); Sn, nn = grad(Gn)
+            if nn < nrm || t <= 1 / 64
+                G, S, nrm = Gn, Sn, nn; break
+            end
+            t /= 2
+        end
     end
     return G, maxit
 end

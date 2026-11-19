@@ -59,6 +59,40 @@ Moyennes comparées :
     échoue ; la vraie moyenne log-Cholesky viole aussi H ⪯ M (λ_min = −0,248), la conclusion tient ;
   - d_L⁺(L,K) ≠ d_SPD(LLᵀ,KKᵀ) pour la métrique affine-invariante : rapport entre 0,45 et 1,26.
 
+## Moyennes en grande taille (`julia moyennes.jl grand`)
+
+St(50,30), St(100,60), SPD(50), SPD(100), L⁺(50), L⁺(100), environ 14 min ; sortie dans
+`resultats/moyennes_grand.txt`. Pour Stiefel, seule la moyenne de Karcher canonique est calculée : le log
+de la métrique euclidienne, par tir avec une jacobienne par différences finies, aurait environ 4 200
+inconnues pour St(100,60).
+
+- **Normalisation de la dispersion.** À longueur totale σ fixée, l'écart se répartit sur n(n+1)/2
+  directions (5 050 pour SPD(100) contre 55 pour SPD(10)) : chaque direction bouge moins et les moyennes se
+  rapprochent mécaniquement. M1 donne donc aussi, pour SPD et L⁺, des lignes à dispersion égale par
+  direction, σ·√(dim/55), notées « ≡ σ pour n=10 ». Pour Stiefel, cette mise à l'échelle sortirait du rayon
+  d'injectivité (≥ 0,89π).
+- **M1, à dispersion égale par direction.** d(ME, MR) rapporté à la dispersion, en médiane :
+  - SPD(100) : 11 % à 95 % (contre 3 % à 33 % pour SPD(10)) ; excès d'objectif jusqu'à 94 %. La moyenne
+    arithmétique se dégrade donc avec la dimension ;
+  - L⁺(100) : 0,2 % à 2,3 % ; les deux moyennes de Cholesky restent presque confondues ;
+  - Stiefel (σ total) : 0,3 % à 2,9 %.
+- **Coût.** Karcher canonique sur Stiefel : 0,1 à 1,8 s, contre moins de 1 ms pour polar(S̄). Karcher SPD :
+  10 ms à 2,5 s et 2 à 116 itérations, avec un pas de sécurité (divisé par 2 tant que le gradient ne
+  décroît pas ; le pas unité oscille à forte dispersion) et une tolérance de 1e-10 (1e-12 atteint la
+  précision machine pour n = 100). Aux trois dispersions les plus fortes, 1, 1 et 4 tirages sur 20 n'ont
+  pas atteint la tolérance en 200 itérations ; poursuivis jusqu'à 5 000, 3 convergent (244 à 360
+  itérations) et 3 stagnent, mais l'itéré à 200 est à au plus 2,8e-2 de la moyenne obtenue après la
+  poursuite des itérations, soit moins de 0,3 % de la dispersion : aucun effet sur les chiffres publiés.
+- **M2, AGHM.** G la satisfait toujours ; les deux moyennes de Cholesky violent H ⪯ M dans les 20 tirages,
+  pour toutes les dispersions, en taille 50 et 100, et ne violent jamais M ⪯ A.
+- **M5, spectres.** L'ordre de Weyl λ_i(H) ≤ λ_i(M) ≤ λ_i(A) n'est jamais violé ; les spectres des moyennes
+  de Cholesky sont 1,6 à 2 fois plus proches de λ(G) que ceux de A et H ; λ_g ≠ λ(G) (écart ≤ 0,066).
+  Stiefel : σ_min(S̄) ≥ 0,877 et angle principal max entre ME et MR ≤ 3,4°.
+- **M3, diagramme ACP.** Le spectre du centre est plus serré, et les vecteurs propres se permutent souvent
+  (jusqu'à 90 échantillons sur 180 à σ = 0,6). La moyenne de Karcher canonique de Q est nettement la
+  meilleure : 0,057 contre 0,080 pour polar (n = 100, σ = 0,6), 0,117 contre 0,146 (n = 50).
+- **M4.** d_logChol / d_AI entre 0,63 et 0,96 : toujours pas une isométrie.
+
 ## E11 — pourquoi la tripartition divise par deux le nombre de balayages
 
 Linéarisé autour de la géodésique, en courbure constante K, le leapfrog sur m morceaux de longueur d/m

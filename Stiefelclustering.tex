@@ -1525,7 +1525,8 @@ log-Cholesky Riemannian mean in $\ltrilie^+(n)$ (\hyautoref{sec:choriemann}).
 Only the Riemannian means in $\stiefel(n,p)$, for the canonical metric
 (\hyautoref{algo:conjgradstiefelriemann}) and for the Euclidean (embedded)
 metric, and in $\spdlie(n)$, for the affine invariant metric (denoted $G$,
-fixed point iteration $G\leftarrow\Exp_G(\sum_lw_l\Log_G(P_l))$ started at $A$),
+fixed point iteration $G\leftarrow\Exp_G(\sum_lw_l\Log_G(P_l))$ started at $A$,
+with a step halving safeguard used for the larger instances only),
 require an iterative algorithm.
 
 \paragraph{Distance between the means and cross suboptimality}
@@ -1738,6 +1739,108 @@ $6$ & $4$ & $0.93$ & $0.6$ & $0.045$ & $0.027$ & $0.422$ & $0.0615$ & $0.0584$ &
 $10$ & $6$ & $0.90$ & $0.1$ & $0.002$ & $0.001$ & $0.744$ & $0.0028$ & $0.0024$ & $0.0028$ & 0/180\\
 $10$ & $6$ & $0.90$ & $0.3$ & $0.013$ & $0.008$ & $0.740$ & $0.0201$ & $0.0175$ & $0.0202$ & 0/180\\
 $10$ & $6$ & $0.90$ & $0.6$ & $0.052$ & $0.035$ & $0.752$ & $0.1032$ & $0.0917$ & $0.1085$ & 40/180\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Larger instances}
+The same experiments were run on $\stiefel(50,30)$, $\stiefel(100,60)$,
+$\spdlie(50)$, $\spdlie(100)$, $\ltrilie^+(50)$ and
+$\ltrilie^+(100)$\footnote{Script \texttt{julia/moyennes.jl} with option \texttt{grand};
+output in \texttt{julia/resultats/moyennes\_grand.txt}.},
+the Riemannian mean in $\stiefel(n,p)$ being computed for the canonical metric
+only: the logarithm of the Euclidean metric, by shooting with a finite difference
+Jacobian, would involve about $4200$ unknowns in $\stiefel(100,60)$.
+At a fixed total length $\sigma$, the dispersion spreads over
+$n(n+1)/2$ directions ($5050$ in $\spdlie(100)$ against $55$ in $\spdlie(10)$),
+each direction moves less and the means get closer as $n$ grows; for
+$\spdlie(n)$ and $\ltrilie^+(n)$ we therefore also scale $\sigma$ by
+$\sqrt{n(n+1)/110}$, which keeps the dispersion per direction of
+$\spdlie(10)$ (column ``$\equiv\sigma$, $n=10$'' of \hyautoref{tab:meansbig}).
+In $\stiefel(n,p)$, such a scaling would exceed the injectivity radius.
+At equal dispersion per direction, the arithmetic mean departs even more from
+$G$ in $\spdlie(100)$ than in $\spdlie(10)$ (relative distance from $11\%$ to
+$95\%$, median excess up to $94\%$), whereas both means remain within $2.3\%$ of the
+dispersion of each other in median in $\ltrilie^+(100)$ and within $2.9\%$ in
+$\stiefel(100,60)$, with largest principal angles below $3.4^\circ$.
+For such dispersions, the unit step fixed point iteration in $\spdlie(n)$ oscillates; the
+step is halved, down to $1/64$, until the gradient norm decreases, and the
+tolerance on the gradient is set to $10^{-10}$, since $10^{-12}$ is at the
+rounding level for $n=100$. At the three largest dispersions, $1$, $1$ and $4$ draws out
+of $20$ do not reach the tolerance within $200$ iterations, the iterate being
+then within $2.8\cdot10^{-2}$ of the limit, i.e. less than $0.3\%$ of the dispersion.
+Both Cholesky means violate $H\preceq M$ in every draw, for $n=50$ and $n=100$
+and all dispersions, but never $M\preceq A$ nor Weyl's ordering of the
+eigenvalues, and their spectra remain $1.6$ to $2$ times closer to $\lambda(G)$ than
+those of $A$ and $H$. In the $\pca$ diagram (\hyautoref{tab:meanspcabig}), the
+spectrum of the center being tighter, the leading eigenvectors are permuted
+in up to half of the samples, and the canonical Karcher mean of the
+eigenvectors becomes clearly better than their projected average. The ratio
+$d_{\ltrilie^+(n)}(L,K)/d_{\spdlie(n)}(P,Q)$ ranges from $0.63$ to $0.96$.
+
+\begin{table}[ht]
+\caption{Larger instances: weighted Euclidean mean $M_E$ vs Riemannian mean $M_R$
+(medians and maxima over $20$ draws of $10$ points, distances in percent of the
+dispersion, time in seconds); in $\spdlie(n)$ and $\ltrilie^+(n)$, total
+$\sigma=2$ and dispersion per direction equal to that of $\sigma\in\{0.2,0.5,1,2\}$ for $n=10$}
+\hylabel{tab:meansbig}
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccccc}
+\hline
+manifold & $\sigma$ & $\equiv\sigma$, $n=10$ & disp. & \multicolumn{2}{c}{$d_R(M_E,M_R)$ (\%)} &
+\multicolumn{2}{c}{$F_R(M_E)/F_R(M_R)-1$ (\%)} & iter. & time (s)\\
+ & & & & median & max & median & max & & \\
+\hline
+$\stiefel(50,30)$ can. & $0.2$ & -- & $0.159$ & 0.53 & 1.3 & 0.0028 & 0.017 & 3 & 0.11\\
+$\stiefel(50,30)$ can. & $0.5$ & -- & $0.471$ & 1.8 & 2.5 & 0.032 & 0.06 & 4 & 0.19\\
+$\stiefel(50,30)$ can. & $0.8$ & -- & $0.674$ & 2.2 & 3.9 & 0.049 & 0.15 & 5 & 0.25\\
+$\stiefel(50,30)$ can. & $1.1$ & -- & $0.843$ & 2.9 & 6.4 & 0.084 & 0.39 & 6 & 0.33\\
+$\stiefel(100,60)$ can. & $0.2$ & -- & $0.156$ & 0.33 & 1 & 0.0011 & 0.01 & 2 & 0.54\\
+$\stiefel(100,60)$ can. & $0.5$ & -- & $0.486$ & 1.1 & 2.6 & 0.012 & 0.066 & 4 & 1.07\\
+$\stiefel(100,60)$ can. & $0.8$ & -- & $0.748$ & 1.8 & 2.6 & 0.033 & 0.067 & 4.5 & 1.48\\
+$\stiefel(100,60)$ can. & $1.1$ & -- & $1.010$ & 2.2 & 6.1 & 0.049 & 0.36 & 5 & 1.77\\
+$\spdlie(50)$ & $2$ & -- & $1.899$ & 15 & 25 & 2.2 & 6.5 & 6 & 0.03\\
+$\spdlie(50)$ & $0.96$ & $0.2$ & $0.979$ & 8.3 & 13 & 0.7 & 1.8 & 4 & 0.02\\
+$\spdlie(50)$ & $2.41$ & $0.5$ & $2.071$ & 18 & 26 & 3.2 & 6.7 & 7 & 0.03\\
+$\spdlie(50)$ & $4.81$ & $1.0$ & $3.299$ & 28 & 50 & 7.7 & 26 & 9 & 0.04\\
+$\spdlie(50)$ & $9.63$ & $2.0$ & $9.113$ & 71 & 112 & 52 & 130 & 44.5 & 0.23\\
+$\spdlie(100)$ & $2$ & -- & $1.752$ & 10 & 17 & 0.99 & 2.9 & 5 & 0.10\\
+$\spdlie(100)$ & $1.92$ & $0.2$ & $1.896$ & 11 & 16 & 1.2 & 2.7 & 5 & 0.10\\
+$\spdlie(100)$ & $4.79$ & $0.5$ & $4.334$ & 26 & 36 & 6.6 & 13 & 9 & 0.16\\
+$\spdlie(100)$ & $9.58$ & $1.0$ & $8.980$ & 55 & 64 & 30 & 42 & 23 & 0.39\\
+$\spdlie(100)$ & $19.16$ & $2.0$ & $18.020$ & 95 & 123 & 94 & 160 & 116.5 & 2.47\\
+$\ltrilie^+(50)$ & $2$ & -- & $1.832$ & 0.62 & 0.99 & 0.0038 & 0.0098 & -- & --\\
+$\ltrilie^+(50)$ & $0.96$ & $0.2$ & $0.819$ & 0.31 & 0.5 & 0.00098 & 0.0025 & -- & --\\
+$\ltrilie^+(50)$ & $2.41$ & $0.5$ & $2.202$ & 0.76 & 1 & 0.0057 & 0.011 & -- & --\\
+$\ltrilie^+(50)$ & $4.81$ & $1.0$ & $4.059$ & 1.4 & 2.7 & 0.02 & 0.071 & -- & --\\
+$\ltrilie^+(50)$ & $9.63$ & $2.0$ & $8.527$ & 3.1 & 6 & 0.095 & 0.36 & -- & --\\
+$\ltrilie^+(100)$ & $2$ & -- & $1.872$ & 0.25 & 0.56 & 0.00061 & 0.0032 & -- & --\\
+$\ltrilie^+(100)$ & $1.92$ & $0.2$ & $1.772$ & 0.23 & 0.41 & 0.00052 & 0.0017 & -- & --\\
+$\ltrilie^+(100)$ & $4.79$ & $0.5$ & $3.953$ & 0.48 & 0.78 & 0.0024 & 0.006 & -- & --\\
+$\ltrilie^+(100)$ & $9.58$ & $1.0$ & $7.670$ & 0.99 & 1.8 & 0.0098 & 0.034 & -- & --\\
+$\ltrilie^+(100)$ & $19.16$ & $2.0$ & $17.703$ & 2.3 & 3.2 & 0.051 & 0.1 & -- & --\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{PCA diagram for larger instances: affine invariant distances to $G$
+and to its truncation $T(G)$ (medians), and number of samples whose leading
+eigenvectors are permuted}
+\hylabel{tab:meanspcabig}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{cccccccccc}
+\hline
+$n$ & $p$ & $\tau$ & $\sigma$ & \multicolumn{3}{c}{$d(\cdot,G)$} &
+\multicolumn{2}{c}{$d(\lambda_\tau\inv(\Lambda_\tau,Q_\tau),T(G))$} & permuted\\
+ & & & & $A$ & $MM\transp$ & $T(G)$ & $Q_\tau$ Eucl. & $Q_\tau$ can. & \\
+\hline
+$50$ & $30$ & $0.88$ & $0.1$ & $0.001$ & $0.000$ & $1.579$ & $0.0030$ & $0.0022$ & 0/180\\
+$50$ & $30$ & $0.88$ & $0.3$ & $0.005$ & $0.003$ & $1.580$ & $0.0207$ & $0.0161$ & 9/180\\
+$50$ & $30$ & $0.88$ & $0.6$ & $0.027$ & $0.019$ & $1.581$ & $0.1461$ & $0.1171$ & 87/180\\
+$100$ & $60$ & $0.88$ & $0.1$ & $0.000$ & $0.000$ & $2.212$ & $0.0026$ & $0.0020$ & 0/180\\
+$100$ & $60$ & $0.88$ & $0.3$ & $0.003$ & $0.002$ & $2.213$ & $0.0159$ & $0.0115$ & 30/180\\
+$100$ & $60$ & $0.88$ & $0.6$ & $0.013$ & $0.009$ & $2.214$ & $0.0795$ & $0.0570$ & 90/180\\
 \hline
 \end{tabular}
 \end{table}
@@ -1976,7 +2079,8 @@ P_2= L_2L_2\transp=\begin{bmatrix}64& -48\\ -48& 52\end{bmatrix}
 \begin{align*}
 &M=\ltri(\tinyfrac12(L_1+L_2))+\exp(\tinyfrac12(\log\diag(L_1)+\log\diag(L_2)))
 = \begin{bmatrix}4\sqrt3&0\\-3.5&  4\end{bmatrix}
-,\quad Q=M M\transp= \begin{bmatrix} 48 & -24.249 \\ -24.249&
+\\
+&Q=M M\transp= \begin{bmatrix} 48 & -24.249 \\ -24.249&
   28.25\end{bmatrix},\quad
 \Lambda(Q)= \begin{bmatrix}11.943 &
  64.307\end{bmatrix}
@@ -2055,7 +2159,8 @@ The numerical comparison of \hyautoref{sec:meanscomparison} on small
 instances shows that the weighted Euclidean means, which have closed forms,
 are close substitutes for the Riemannian means in $\ltrilie^+(n)$ and
 $\stiefel(n,p)$ but not in $\spdlie(n)$, where the arithmetic mean departs
-from the affine invariant mean as the dispersion grows; that the affine
+from the affine invariant mean as the dispersion grows, and even more so
+in larger dimensions at equal dispersion per direction; that the affine
 invariant mean is the only one fulfilling the $\aghm$ inequality in Loewner
 order, although the spectra of both Cholesky means are closer to its
 spectrum than those of the arithmetic and harmonic means; and that the
