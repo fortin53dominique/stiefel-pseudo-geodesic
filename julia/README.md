@@ -19,7 +19,7 @@ donc les paires tirées et les nombres de balayages diffèrent ; les fourchettes
 
 `MoyennesGeo.jl` : SPD(n) avec la métrique affine-invariante du draft (Exp, Log, distance, moyenne de
 Karcher, moyenne harmonique) et L⁺(n) avec la métrique log-Cholesky de Lin (2019) (Exp, distance, moyenne
-en forme close). `julia moyennes.jl` (M1–M4, environ 1 min) ; sortie dans `resultats/moyennes.txt`.
+en forme close). `julia moyennes.jl` (M1–M5, environ 1 min) ; sortie dans `resultats/moyennes.txt`.
 Tailles St(6,4), St(10,6), SPD(6), SPD(10), L⁺(6), L⁺(10) ; N = 10 points, poids de Dirichlet(1), 20 tirages.
 
 Moyennes comparées :
@@ -44,6 +44,15 @@ Moyennes comparées :
   troncature T(G) de la moyenne G vaut 0,002 à 0,1 et croît avec σ ; la moyenne de Karcher canonique de Q est
   la plus proche, mais l'écart entre les trois choix de Q_τ est faible. Des vecteurs propres se permutent
   dès σ = 0,6 (40 échantillons sur 180 pour n = 10), ce qui dégrade la commutation.
+- **M5 — spectres.** Toutes les valeurs singulières d'une matrice de Stiefel valent 1 ; on compare donc
+  σ(S̄), S̄ = Σ w_l S_l, et les angles principaux entre ME = polar(S̄) et MR (cos θ_i = σ_i(MEᵀMR)).
+  σ_min(S̄) descend jusqu'à 0,37 (St(6,4), σ = 1,1) : la projection polaire se dégrade et l'angle principal
+  max entre ME et MR, inférieur à 6° en médiane, atteint alors 25° à 29°. Pour SPD et Cholesky (valeurs
+  propres triées, écart max_i |log λ_i(M) − log λ_i(·)|) : les spectres des deux moyennes de Cholesky sont
+  2 à 3 fois plus proches de λ(G) que ceux de A et H ; la moyenne géométrique composante par composante
+  λ_g des spectres (Λ_τ du draft) n'est pas le spectre de G (écart jusqu'à 0,33 pour σ = 2) ; l'ordre de
+  Weyl λ_i(H) ≤ λ_i(M) ≤ λ_i(A) tient toujours pour L̄L̄ᵀ et échoue au plus 2 fois sur 20 pour MMᵀ ;
+  λ(L) = diag(L), et diag(L̄) (arithmétique) dépasse diag(M) (géométrique) d'au plus 0,022 en log (médiane).
 - **M4 — deux affirmations du draft (section Cholesky).**
   - le contre-exemple AGHM calcule L̄ = (L₁+L₂)/2, la moyenne euclidienne de Cholesky et non la moyenne
     log-Cholesky ; A ⪰ L̄L̄ᵀ y est vrai (A − L̄L̄ᵀ = ¼(L₁−L₂)(L₁−L₂)ᵀ, d'où le « −1e-16 ») et seul H ⪯ L̄L̄ᵀ

@@ -360,7 +360,8 @@ and more generally Symmetric Positive Definite (SPD) matrices.
 Since PCA requires computing the Riemannian mean in Stiefel, SPD and Cholesky
 manifolds depending on the confidence interval chosen, the manifold properties
 are reviewed and a conjugate gradient specialization is given for each
-one.
+one. Numerical experiments on small instances compare the weighted
+Euclidean and Riemannian means in the three manifolds, including their spectra.
 In the course of preliminary computational experiments of K-means
 clustering of matrices in either manifold, severe issues have been
 raised; conterexamples are given to illustrate the obstructions
@@ -970,6 +971,14 @@ decrease of the gradient squared norm between $S_k$ and $S_{k+1}$
             +\norm{(I-S_{k+1}S_{k+1}\transp)\bar        S}_F^2
 \end{align*}
 
+However, since $\norm{S}_F^2=p$ on $\stiefel(n,p)$,
+$F(S)=\half\sum_lw_l\norm{S_l}_F^2+\tinyfrac p2-\trace(S\transp\bar S)$, so that
+the weighted Euclidean mean solves an orthogonal Procrustes problem: it is the
+polar factor $\polar(\bar S)=UV\transp$ of $\bar S=U\Sigma V\transp$ whenever
+$\bar S$ has full rank. Indeed $S\transp\bar S=V\Sigma V\transp$ is then symmetric
+and $\grad F(\polar(\bar S))=\polar(\bar S)\symm(V\Sigma V\transp)-\bar S=0$:
+the conjugate gradient started at $S_0=\polar(\bar S)$ stops at once.
+
 \subsection{Weighted Riemannian Mean}\hylabel{sec:striemann}
 We consider instead, the least square  problem in Riemannian distances
 $F(S)=\half\sum_l w_l d^2_{\stiefel}(S,S_l)$ subject to $S\in\stiefel(n,p)$
@@ -1293,6 +1302,10 @@ $\begin{cases}
   =\norm{I-P_k\inv\bar P}_F^2\\
   g_{k+1}=\norm{I-P_{k+1}\inv\bar P}_F^2
 \end{cases}$
+
+Notice that $\grad F(P)=P-\bar P$ vanishes at $\bar P=\sum_lw_lP_l\in\spdlie(n)$:
+the weighted Euclidean mean is the arithmetic mean $A=\bar P$ itself and
+requires no iteration.
 \subsection{Weighted Riemannian Mean}\hylabel{sec:sdpriemann}
 We consider the least square  problem in Riemannian distances
 $F(P)=\half\sum_l w_l d^2_{\spdlie}(P,P_l)$ subject to $P\in\spdlie(n)$
@@ -1314,9 +1327,15 @@ Recently, \cite{lin2019riemannian} establishes a diffeomorphism
 between $\ltrilie^+(n)$ and $\spdlie(n)$ thanks to the Cholesky
 factorization $\spdlie(n)\ni P=LL\transp$ with invertible
 $L\in\ltrilie^+(n)$. This diffeomorphism introduces a metric whose
-Christoffel symbols are all zero and is proven to be a bi-invariant
-isomorphism so that $d_{\ltrilie^+(n)}(L,K)=d_{\spdlie(n)}(P,Q)$
-where $P=LL\transp$ and $Q=KK\transp$. This distance named
+Christoffel symbols are all zero, which is proven to be bi-invariant for the
+Lie group structure of $\ltrilie^+(n)$; pushed forward to $\spdlie(n)$, it
+defines the log-Cholesky metric, for which the Cholesky map is an isometry:
+$d_{\ltrilie^+(n)}(L,K)$ is the log-Cholesky distance between $P=LL\transp$
+and $Q=KK\transp$. It is not the affine invariant distance
+$d_{\spdlie(n)}(P,Q)$ of \hyautoref{sec:sdp}: over $200$ random pairs in
+$\spdlie(6)$ and $\spdlie(10)$, the ratio $d_{\ltrilie^+(n)}(L,K)/d_{\spdlie(n)}(P,Q)$
+ranges from $0.45$ to $1.26$ (\hyautoref{sec:meanscomparison}).
+This distance named
 Log-Cholesky, after the decomposition, involves computations of
 logarithms of positive reals but no logarithm of matrices at all.
 
@@ -1434,6 +1453,8 @@ $\begin{cases}
 
 To be deterministic, notice that geodesic search requires a Taylor expansion at order $n$ to get a
 polynomial system of equations along the diagonal matrices.
+However, $\grad F(L)=L-\bar L$ vanishes at $\bar L=\sum_lw_lL_l$, whose diagonal
+is positive: the weighted Euclidean mean is $\bar L$ itself.
   
 \subsection{Weighted Riemannian Mean}\hylabel{sec:choriemann}
 In Riemannian distances, we aim at minimizing
@@ -1477,7 +1498,249 @@ g_k=\norm{\ltri(L_k)-\bar L}^2_F+\norm{\diag\inv(L_k)(\log(\diag(L_k))-\bar
 g_{k+1}=\norm{\ltri(L_{k+1})-\bar L}^2_F+\norm{\diag\inv(L_{k+1})(\log(\diag(L_{k+1}))-\bar
     D)}^2_F
 \end{cases}$
-    
+
+Here again, the first order condition $\grad F(L)=0$ is solved in closed form
+by $\ltri(L)=\bar L$ and $\log(\diag(L))=\bar D$, i.e.
+$L=\bar L+\exp(\bar D)$ \cite{lin2019riemannian}: the weighted Riemannian mean
+in $\ltrilie^+(n)$ requires no iteration either.
+
+\section{Numerical comparison of weighted means}\hylabel{sec:meanscomparison}
+We compare the weighted Euclidean mean $M_E$ and the weighted Riemannian
+mean $M_R$ on small instances of the three manifolds:
+$\stiefel(6,4)$ and $\stiefel(10,6)$, i.e. the $p$ leading eigenvectors of
+matrices in $\spdlie(6)$ and $\spdlie(10)$, $\spdlie(6)$, $\spdlie(10)$,
+$\ltrilie^+(6)$ and $\ltrilie^+(10)$.
+Each instance consists of $N=10$ points $X_l=\Exp_C(t_lU_l)$ around a
+random center $C$, with $U_l$ a random unit tangent vector, $t_l=\sigma\abs{\xi_l}$,
+$\xi_l\sim\mathcal N(0,1)$, and weights $w$ drawn from the uniform
+(Dirichlet) distribution on the simplex; medians over $20$ draws are
+reported. The Julia code is \texttt{julia/moyennes.jl} and
+\texttt{julia/MoyennesGeo.jl}, its output \texttt{julia/resultats/moyennes.txt}.
+
+The Euclidean means have closed forms in all three manifolds:
+$M_E=\polar(\bar S)$ in $\stiefel(n,p)$ (\hyautoref{sec:steuclid}),
+the arithmetic mean $A=\bar P$ in $\spdlie(n)$ (\hyautoref{sec:sdpeuclid})
+and $\bar L$ in $\ltrilie^+(n)$ (\hyautoref{sec:choeuclid}); so does the
+log-Cholesky Riemannian mean in $\ltrilie^+(n)$ (\hyautoref{sec:choriemann}).
+Only the Riemannian means in $\stiefel(n,p)$, for the canonical metric
+(\hyautoref{algo:conjgradstiefelriemann}) and for the Euclidean (embedded)
+metric, and in $\spdlie(n)$, for the affine invariant metric (denoted $G$,
+fixed point iteration $G\leftarrow\Exp_G(\sum_lw_l\Log_G(P_l))$ started at $A$),
+require an iterative algorithm.
+
+\paragraph{Distance between the means and cross suboptimality}
+\hyautoref{tab:meansdist} reports the Riemannian distance $d_R(M_E,M_R)$
+relative to the dispersion $\bigl(\sum_lw_ld_R^2(M_R,X_l)\bigr)^{\half}$ and the
+excess $F_R(M_E)/F_R(M_R)-1$ of the Riemannian objective at the Euclidean mean.
+In $\ltrilie^+(n)$ and $\stiefel(n,p)$ both means nearly coincide (relative
+distance below $12\%$, excess below $1.3\%$ in median), the Euclidean mean
+being closer to the Riemannian mean for the Euclidean metric than for the
+canonical one. In $\spdlie(n)$ the arithmetic mean departs from $G$ as the
+dispersion grows (relative distance up to $43\%$ and excess up to $19\%$ at
+$\sigma=2$): it is a poor substitute for the Riemannian mean. The fixed point
+iterations converge in $2$ to $16$ iterations in median, within a few milliseconds in
+$\spdlie(n)$ and up to $0.2$~s in $\stiefel(10,6)$ for the Euclidean metric,
+whose logarithm is computed by shooting, whereas the closed forms cost
+a few microseconds.
+
+\begin{table}[ht]
+\caption{Weighted Euclidean mean $M_E$ vs Riemannian mean $M_R$ (medians and
+maxima over $20$ draws of $10$ points, distances in percent of the dispersion)}
+\hylabel{tab:meansdist}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccccc}
+\hline
+manifold & $\sigma$ & dispersion & \multicolumn{2}{c}{$d_R(M_E,M_R)$ (\%)} &
+\multicolumn{2}{c}{$F_R(M_E)/F_R(M_R)-1$ (\%)} & iter. & time (ms)\\
+ & & & median & max & median & max & & \\
+\hline
+$\stiefel(6,4)$ can. & $0.2$ & $0.166$ & 1.5 & 3.1 & 0.023 & 0.093 & 4 & 4.0\\
+$\stiefel(6,4)$ eucl. & $0.2$ & $0.182$ & 0.15 & 0.88 & 0.00022 & 0.0077 & 3 & 16.6\\
+$\stiefel(6,4)$ can. & $0.5$ & $0.494$ & 4.1 & 9 & 0.17 & 0.79 & 6 & 8.1\\
+$\stiefel(6,4)$ eucl. & $0.5$ & $0.551$ & 1.1 & 3.8 & 0.012 & 0.14 & 5 & 34.4\\
+$\stiefel(6,4)$ can. & $0.8$ & $0.614$ & 6.9 & 15 & 0.46 & 2.2 & 8 & 13.2\\
+$\stiefel(6,4)$ eucl. & $0.8$ & $0.702$ & 2.5 & 10 & 0.066 & 1.1 & 7 & 42.4\\
+$\stiefel(6,4)$ can. & $1.1$ & $1.044$ & 12 & 29 & 1.3 & 7.4 & 14.5 & 27.9\\
+$\stiefel(6,4)$ eucl. & $1.1$ & $1.152$ & 6 & 18 & 0.35 & 2.9 & 10.5 & 72.7\\
+$\stiefel(10,6)$ can. & $0.2$ & $0.150$ & 0.98 & 2.6 & 0.0097 & 0.065 & 3 & 5.6\\
+$\stiefel(10,6)$ eucl. & $0.2$ & $0.166$ & 0.1 & 0.24 & 0.00011 & 0.00058 & 2.5 & 63.7\\
+$\stiefel(10,6)$ can. & $0.5$ & $0.482$ & 3.9 & 10 & 0.15 & 0.96 & 6 & 15.0\\
+$\stiefel(10,6)$ eucl. & $0.5$ & $0.534$ & 1 & 2.7 & 0.0099 & 0.072 & 5 & 121.2\\
+$\stiefel(10,6)$ can. & $0.8$ & $0.670$ & 5.9 & 8.5 & 0.34 & 0.67 & 8 & 22.3\\
+$\stiefel(10,6)$ eucl. & $0.8$ & $0.743$ & 2.1 & 3.8 & 0.045 & 0.14 & 6 & 165.7\\
+$\stiefel(10,6)$ can. & $1.1$ & $0.758$ & 5.5 & 44 & 0.29 & 4.7 & 9 & 29.8\\
+$\stiefel(10,6)$ eucl. & $1.1$ & $0.834$ & 1.9 & 11 & 0.038 & 1.2 & 6.5 & 193.0\\
+$\spdlie(6)$ & $0.2$ & $0.162$ & 3.8 & 7.2 & 0.15 & 0.52 & 4 & 0.5\\
+$\spdlie(6)$ & $0.5$ & $0.380$ & 10 & 16 & 1 & 2.6 & 5 & 0.7\\
+$\spdlie(6)$ & $1.0$ & $0.849$ & 21 & 34 & 4.4 & 12 & 8.5 & 1.3\\
+$\spdlie(6)$ & $2.0$ & $1.779$ & 43 & 67 & 19 & 45 & 16 & 2.0\\
+$\spdlie(10)$ & $0.2$ & $0.173$ & 3.1 & 5.2 & 0.097 & 0.27 & 3 & 0.9\\
+$\spdlie(10)$ & $0.5$ & $0.422$ & 7.4 & 13 & 0.55 & 1.7 & 5 & 1.3\\
+$\spdlie(10)$ & $1.0$ & $0.868$ & 16 & 26 & 2.4 & 6.5 & 7 & 1.8\\
+$\spdlie(10)$ & $2.0$ & $1.715$ & 33 & 48 & 11 & 24 & 13 & 3.2\\
+$\ltrilie^+(6)$ & $0.2$ & $0.178$ & 1.1 & 2 & 0.013 & 0.042 & -- & --\\
+$\ltrilie^+(6)$ & $0.5$ & $0.415$ & 3.2 & 8 & 0.1 & 0.65 & -- & --\\
+$\ltrilie^+(6)$ & $1.0$ & $0.852$ & 5.9 & 12 & 0.35 & 1.5 & -- & --\\
+$\ltrilie^+(6)$ & $2.0$ & $1.553$ & 9.5 & 28 & 0.9 & 7.8 & -- & --\\
+$\ltrilie^+(10)$ & $0.2$ & $0.186$ & 0.71 & 1.5 & 0.005 & 0.023 & -- & --\\
+$\ltrilie^+(10)$ & $0.5$ & $0.460$ & 1.5 & 3.2 & 0.022 & 0.11 & -- & --\\
+$\ltrilie^+(10)$ & $1.0$ & $0.950$ & 2.8 & 4.9 & 0.076 & 0.24 & -- & --\\
+$\ltrilie^+(10)$ & $2.0$ & $1.698$ & 5.4 & 8.4 & 0.29 & 0.71 & -- & --\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Arithmetic-geometric-harmonic means inequality}
+\hyautoref{tab:meansaghm} counts, for the means with values in $\spdlie(n)$
+computed from the same data $P_l$ and $L_l=\operatorname{chol}(P_l)$, the
+violations of $H\preceq M\preceq A$ in Loewner order, where $A$ and
+$H=(\sum_lw_lP_l\inv)\inv$ are the arithmetic and harmonic means.
+The affine invariant mean $G$ never violates it, and
+$\det G=\prod_l\det(P_l)^{w_l}$. The Euclidean mean of the Cholesky factors
+always satisfies $\bar L\bar L\transp\preceq A$, since
+\begin{align*}
+A-\bar L\bar L\transp=\sum_lw_l(L_l-\bar L)(L_l-\bar L)\transp\succeq0,
+\end{align*}
+but often violates $H\preceq\bar L\bar L\transp$, and its determinant exceeds
+the geometric mean of the determinants. The log-Cholesky mean $MM\transp$ has
+the right determinant, since $\diag(M)$ is the geometric mean of the
+$\diag(L_l)$, but violates $H\preceq MM\transp$ in most draws and,
+occasionally, $MM\transp\preceq A$.
+
+\begin{table}[ht]
+\caption{Violations of $H\preceq M\preceq A$ in Loewner order over $20$ draws,
+and range of $\log\det(\bar L\bar L\transp)-\sum_lw_l\log\det P_l$
+($G$ and $MM\transp$ match the geometric mean of the determinants to $10^{-14}$)}
+\hylabel{tab:meansaghm}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{cccccccccc}
+\hline
+$n$ & $\sigma$ & \multicolumn{2}{c}{$G$} & \multicolumn{2}{c}{$\bar L\bar L\transp$} &
+\multicolumn{2}{c}{$MM\transp$} & $\log\det$ excess of $\bar L\bar L\transp$\\
+ & & $M\not\preceq A$ & $H\not\preceq M$ & $M\not\preceq A$ & $H\not\preceq M$ & $M\not\preceq A$ & $H\not\preceq M$ & \\
+\hline
+$6$ & $0.2$ & 0 & 0 & 0 & 13 & 0 & 18 & $0.000$--$0.006$\\
+$6$ & $0.5$ & 0 & 0 & 0 & 8 & 0 & 15 & $0.004$--$0.039$\\
+$6$ & $1.0$ & 0 & 0 & 0 & 11 & 0 & 17 & $0.021$--$0.350$\\
+$6$ & $2.0$ & 0 & 0 & 0 & 11 & 0 & 17 & $0.028$--$0.740$\\
+$10$ & $0.2$ & 0 & 0 & 0 & 19 & 0 & 20 & $0.000$--$0.005$\\
+$10$ & $0.5$ & 0 & 0 & 0 & 20 & 0 & 20 & $0.002$--$0.023$\\
+$10$ & $1.0$ & 0 & 0 & 0 & 19 & 0 & 20 & $0.011$--$0.120$\\
+$10$ & $2.0$ & 0 & 0 & 0 & 17 & 1 & 19 & $0.038$--$0.430$\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Spectra}
+All the singular values of a Stiefel matrix equal one; in $\stiefel(n,p)$ we
+therefore compare the singular values of the weighted average
+$\bar S=\sum_lw_lS_l$, whose polar factor is $M_E$, and the principal angles
+$\theta_i$ between $M_E$ and $M_R$, with $\cos\theta_i=\sigma_i(M_E\transp M_R)$
+(\hyautoref{tab:meansspecst}). The smallest singular value of $\bar S$
+decreases with the dispersion (down to $0.37$ in $\stiefel(6,4)$ at
+$\sigma=1.1$): the projection $\polar(\bar S)$ becomes ill-conditioned, and
+the largest principal angle between $M_E$ and $M_R$, below $6^\circ$ in
+median, then reaches $25^\circ$ to $29^\circ$.
+
+\begin{table}[ht]
+\caption{Singular values of $\bar S$ and largest principal angle (in degrees)
+between $M_E=\polar(\bar S)$ and the Riemannian means}
+\hylabel{tab:meansspecst}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccccc}
+\hline
+manifold & $\sigma$ & \multicolumn{3}{c}{singular values of $\bar S$} &
+\multicolumn{2}{c}{$\theta_{\max}$, canonical} & \multicolumn{2}{c}{$\theta_{\max}$, Euclidean}\\
+ & & median $\sigma_{\min}$ & lowest $\sigma_{\min}$ & median $\sigma_{\max}$ & median & max & median & max\\
+\hline
+$\stiefel(6,4)$ & $0.2$ & $0.990$ & $0.980$ & $0.998$ & $0.18$ & $0.40$ & $0.02$ & $0.09$\\
+$\stiefel(6,4)$ & $0.5$ & $0.935$ & $0.847$ & $0.987$ & $0.84$ & $2.57$ & $0.39$ & $1.47$\\
+$\stiefel(6,4)$ & $0.8$ & $0.899$ & $0.792$ & $0.966$ & $1.82$ & $3.27$ & $0.84$ & $2.71$\\
+$\stiefel(6,4)$ & $1.1$ & $0.695$ & $0.374$ & $0.937$ & $5.40$ & $25.36$ & $2.75$ & $28.81$\\
+$\stiefel(10,6)$ & $0.2$ & $0.996$ & $0.978$ & $0.999$ & $0.09$ & $0.38$ & $0.01$ & $0.04$\\
+$\stiefel(10,6)$ & $0.5$ & $0.973$ & $0.922$ & $0.994$ & $0.44$ & $1.55$ & $0.11$ & $0.29$\\
+$\stiefel(10,6)$ & $0.8$ & $0.913$ & $0.842$ & $0.980$ & $1.52$ & $3.28$ & $0.32$ & $2.22$\\
+$\stiefel(10,6)$ & $1.1$ & $0.846$ & $0.768$ & $0.960$ & $3.05$ & $5.86$ & $1.08$ & $4.25$\\
+\hline
+\end{tabular}
+\end{table}
+
+In $\spdlie(n)$ and $\ltrilie^+(n)$, \hyautoref{tab:meansspecspd} compares the
+eigenvalues of the means, sorted decreasingly, by
+$\max_i\abs{\log\lambda_i(M)-\log\lambda_i(\cdot)}$. The spectra of both
+Cholesky means are two to three times closer to the spectrum of $G$ than
+those of $A$ and $H$. The componentwise geometric mean
+$\lambda_g=\prod_l\Lambda(P_l)^{w_l}$ of the spectra, used for $\Lambda_\tau$
+in \hyautoref{sec:stiefeltospd}, is not the spectrum of $G$ (gap up to
+$0.33$ at $\sigma=2$), just as the spectrum of $A$ is not the componentwise
+arithmetic mean $\lambda_a$ of the spectra, unless the $P_l$ share their
+eigenvectors. Weyl's ordering $\lambda_i(H)\leq\lambda_i(M)\leq\lambda_i(A)$,
+weaker than Loewner order, holds for $\bar L\bar L\transp$ in all draws and
+fails for $MM\transp$ in at most $2$ draws out of $20$. The eigenvalues of a
+lower triangular matrix being its diagonal entries, those of $\bar L$ (arithmetic
+means) exceed those of the log-Cholesky mean $M$ (geometric means) by at most
+$0.022$ in logarithm in median.
+
+\begin{table}[ht]
+\caption{Spectra of the means with values in $\spdlie(n)$: median of
+$\max_i\abs{\log\lambda_i(M)-\log\lambda_i(\cdot)}$, number of draws (out of $20$)
+violating Weyl's ordering, and median of $\max_i\log(\bar L_{ii}/M_{ii})$}
+\hylabel{tab:meansspecspd}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{ccccccccccccc}
+\hline
+$n$ & $\sigma$ & \multicolumn{4}{c}{gap to $\lambda(G)$} & \multicolumn{3}{c}{gap to $\lambda_g$} &
+$\lambda(A)$ vs & \multicolumn{2}{c}{Weyl violated} & $\ltrilie^+$\\
+ & & $A$ & $\bar L\bar L\transp$ & $MM\transp$ & $H$ & $G$ & $\bar L\bar L\transp$ & $MM\transp$ &
+$\lambda_a$ & $\bar L\bar L\transp$ & $MM\transp$ & $\diag$ gap\\
+\hline
+$6$ & $0.2$ & $0.004$ & $0.002$ & $0.002$ & $0.004$ & $0.013$ & $0.013$ & $0.012$ & $0.013$ & 0 & 0 & $0.000$\\
+$6$ & $0.5$ & $0.023$ & $0.011$ & $0.011$ & $0.023$ & $0.047$ & $0.042$ & $0.043$ & $0.043$ & 0 & 2 & $0.002$\\
+$6$ & $1.0$ & $0.132$ & $0.047$ & $0.048$ & $0.111$ & $0.173$ & $0.148$ & $0.138$ & $0.212$ & 0 & 1 & $0.010$\\
+$6$ & $2.0$ & $0.272$ & $0.104$ & $0.089$ & $0.262$ & $0.334$ & $0.244$ & $0.227$ & $0.392$ & 0 & 1 & $0.022$\\
+$10$ & $0.2$ & $0.002$ & $0.001$ & $0.001$ & $0.002$ & $0.008$ & $0.008$ & $0.008$ & $0.008$ & 0 & 1 & $0.000$\\
+$10$ & $0.5$ & $0.015$ & $0.008$ & $0.007$ & $0.015$ & $0.039$ & $0.038$ & $0.037$ & $0.044$ & 0 & 0 & $0.001$\\
+$10$ & $1.0$ & $0.045$ & $0.023$ & $0.023$ & $0.049$ & $0.099$ & $0.097$ & $0.094$ & $0.119$ & 0 & 2 & $0.004$\\
+$10$ & $2.0$ & $0.201$ & $0.087$ & $0.089$ & $0.193$ & $0.289$ & $0.259$ & $0.263$ & $0.347$ & 0 & 1 & $0.017$\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Commutation of the PCA diagram}
+Finally, \hyautoref{tab:meanspca} follows the diagram of
+\hyautoref{fig:spdstiefel} on centers with a well separated spectrum
+($\exp$ of $n$ equally spaced values from $1.5$ to $-1.5$, hence
+$\tau\simeq0.9$): $\Lambda_\tau=\lambda_g$, $Q_\tau$ is a Stiefel mean of
+the $p$ leading eigenvectors of the $P_l$ (signs aligned on $P_1$), and the
+complement is made isotropic with the geometric mean of the $n-p$ last
+entries of $\Lambda_\tau$. The same truncation $T(G)$ applied to $G$
+isolates the error due to the confidence interval ($0.42$ and $0.75$ here);
+the diagram commutes when $\lambda_\tau\inv(\Lambda_\tau,Q_\tau)\simeq T(G)$.
+The gap grows with the dispersion, from $0.002$ to $0.1$; the canonical
+Karcher mean of the eigenvectors is slightly the best choice for $Q_\tau$,
+and eigenvector permutations, which appear at $\sigma=0.6$ ($40$ samples out
+of $180$ in $\spdlie(10)$), degrade the commutation.
+
+\begin{table}[ht]
+\caption{PCA diagram: affine invariant distances to $G$ and to its truncation
+$T(G)$ (medians), and number of samples whose leading eigenvectors are permuted}
+\hylabel{tab:meanspca}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{ccccccccccc}
+\hline
+$n$ & $p$ & $\tau$ & $\sigma$ & \multicolumn{3}{c}{$d(\cdot,G)$} &
+\multicolumn{3}{c}{$d(\lambda_\tau\inv(\Lambda_\tau,Q_\tau),T(G))$} & permuted\\
+ & & & & $A$ & $MM\transp$ & $T(G)$ & $Q_\tau$ Eucl. & $Q_\tau$ can. & $Q_\tau$ Eucl. metric & \\
+\hline
+$6$ & $4$ & $0.93$ & $0.1$ & $0.002$ & $0.001$ & $0.425$ & $0.0019$ & $0.0018$ & $0.0018$ & 0/180\\
+$6$ & $4$ & $0.93$ & $0.3$ & $0.015$ & $0.009$ & $0.429$ & $0.0183$ & $0.0177$ & $0.0182$ & 0/180\\
+$6$ & $4$ & $0.93$ & $0.6$ & $0.045$ & $0.027$ & $0.422$ & $0.0615$ & $0.0584$ & $0.0619$ & 7/180\\
+$10$ & $6$ & $0.90$ & $0.1$ & $0.002$ & $0.001$ & $0.744$ & $0.0028$ & $0.0024$ & $0.0028$ & 0/180\\
+$10$ & $6$ & $0.90$ & $0.3$ & $0.013$ & $0.008$ & $0.740$ & $0.0201$ & $0.0175$ & $0.0202$ & 0/180\\
+$10$ & $6$ & $0.90$ & $0.6$ & $0.052$ & $0.035$ & $0.752$ & $0.1032$ & $0.0917$ & $0.1085$ & 40/180\\
+\hline
+\end{tabular}
+\end{table}
 
 \section{Principal Component Analysis of matrices in $\spdlie(n)$}\hylabel{sec:opca}
 Introducing a confidence interval $\tau\in(0,1]$, the $\pca$ applies
@@ -1711,11 +1974,12 @@ P_2= L_2L_2\transp=\begin{bmatrix}64& -48\\ -48& 52\end{bmatrix}
 \end{cases}
 \end{align*}
 \begin{align*}
-&L=(L1+L_2)/2= \begin{bmatrix}7&0\\-3.5&  4\end{bmatrix}
-,\quad Q=L L\transp= \begin{bmatrix} 49.0 & -24.5 \\ -24.5&
+&M=\ltri(\tinyfrac12(L_1+L_2))+\exp(\tinyfrac12(\log\diag(L_1)+\log\diag(L_2)))
+= \begin{bmatrix}4\sqrt3&0\\-3.5&  4\end{bmatrix}
+,\quad Q=M M\transp= \begin{bmatrix} 48 & -24.249 \\ -24.249&
   28.25\end{bmatrix},\quad
-\Lambda(Q)= \begin{bmatrix}12.018 &
- 65.231\end{bmatrix}
+\Lambda(Q)= \begin{bmatrix}11.943 &
+ 64.307\end{bmatrix}
  \\
 &  A=(P1+P_2)/2=\begin{bmatrix}50&  -27\\ -27&   34.5\end{bmatrix}
                                                ,\quad
@@ -1726,11 +1990,20 @@ P_2= L_2L_2\transp=\begin{bmatrix}64& -48\\ -48& 52\end{bmatrix}
 \Lambda(H)=  \begin{bmatrix}12.184& 48.603\end{bmatrix}
   \\
 &\begin{cases}
-  \Lambda(A-Q)=\begin{bmatrix}-1.e-16& 7.25\end{bmatrix}\\
-  \Lambda(Q-H)=\begin{bmatrix}-0.189&16.652\end{bmatrix}
+  \Lambda(A-Q)=\begin{bmatrix}0.649& 7.601\end{bmatrix}\\
+  \Lambda(Q-H)=\begin{bmatrix}-0.248&15.711\end{bmatrix}
 \end{cases}\\
 \end{align*}
-therefore $ A\not\succeq Q\not\succeq H$ and the $\aghm$ inequality is violated.
+therefore $A\succeq Q\not\succeq H$ and the $\aghm$ inequality is violated,
+although $\det Q=\sqrt{\det P_1\det P_2}=768$; the affine invariant mean
+$G$, with $\Lambda(G)=[13.150,\ 58.405]$, satisfies $A\succeq G\succeq H$.
+The Euclidean mean of the Cholesky factors $\bar L=(L_1+L_2)/2$ violates the
+inequality as well, but only on the harmonic side:
+$A-\bar L\bar L\transp=\sum_lw_l(L_l-\bar L)(L_l-\bar L)\transp\succeq0$
+always holds (here $\tinyfrac14(L_1-L_2)(L_1-L_2)\transp$, of rank one),
+whereas $\Lambda(\bar L\bar L\transp-H)=[-0.189,\ 16.652]$.
+\hyautoref{tab:meansaghm} shows that both violations are the rule rather than
+the exception.
 
 In order to compete the $\spdlie(n)$ log determinant $\alpha$-divergencce
 geometric mean \cite{CHEBBI20121872}, we have to solve the constrained weighted Riemannian
@@ -1777,6 +2050,17 @@ involved in computing the hessian; more precisely,  does exist a fast
 and reliable approximation of series in \hyautoref{app:logderivative}? If true, it could
 favorably replace the direct computing of second order covariant
 differential in Stiefel manifold by escaping from the Kronecker products.
+
+The numerical comparison of \hyautoref{sec:meanscomparison} on small
+instances shows that the weighted Euclidean means, which have closed forms,
+are close substitutes for the Riemannian means in $\ltrilie^+(n)$ and
+$\stiefel(n,p)$ but not in $\spdlie(n)$, where the arithmetic mean departs
+from the affine invariant mean as the dispersion grows; that the affine
+invariant mean is the only one fulfilling the $\aghm$ inequality in Loewner
+order, although the spectra of both Cholesky means are closer to its
+spectrum than those of the arithmetic and harmonic means; and that the
+$\pca$ diagram commutes up to an error growing with the dispersion and with
+eigenvector permutations.
 
 All three major issues are serious obstructions to an actual $\pca$ of second order
 statistics clustering which is aimed at.
