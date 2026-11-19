@@ -2,3 +2,26 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+
+# LaTeX : fichiers générés par la compilation
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.dvi
+*.ps
+
+# Sauvegardes d'éditeur
+*~
+
+# Archives
+*.tar.gz
