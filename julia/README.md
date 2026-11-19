@@ -129,7 +129,7 @@ inconnues pour St(100,60).
 - **Conclusion.** Pour SPD, la KL symétrisée (distance et moyenne A # H explicites) est plus rapide que
   log-Cholesky, invariante par congruence et par inversion, respecte l'inégalité AGHM et coïncide avec G au
   second ordre. Pour un K-means, utiliser des couples cohérents (distance, centre) : affecter selon la distance
-  affine-invariante (comme le décrit la section 8 du draft) avec des centres log-Cholesky ne garantit pas la
+  affine-invariante (comme le décrit la section 3 du draft) avec des centres log-Cholesky ne garantit pas la
   décroissance de l'objectif.
 
 ## M8 — moyennes de Stiefel fondées sur des divergences, pour le diagramme ACP
