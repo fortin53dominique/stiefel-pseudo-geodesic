@@ -1,5 +1,5 @@
 # Moyennes pondérées euclidienne vs riemannienne sur Stiefel, SPD et Cholesky (objectif du draft).
-# Usage :  julia moyennes.jl            (M1–M6, petites tailles)
+# Usage :  julia moyennes.jl            (M1–M8, petites tailles)
 #          julia moyennes.jl M2          (une seule)
 #          julia moyennes.jl grand [M1…]  (grandes tailles)
 # Petites tailles : St(6,4), St(10,6) ; SPD(6), SPD(10) ; L⁺(6), L⁺(10).
@@ -12,7 +12,7 @@ include("MoyennesGeo.jl")
 using .StiefelGeo, .MoyennesGeo, LinearAlgebra, Random, Printf, Statistics
 
 const GRAND = "grand" in ARGS
-const WHICH = (a = filter(!=("grand"), ARGS); isempty(a) ? ("grand" in ARGS ? ["M1", "M2", "M3", "M4", "M5"] : ["M1", "M2", "M3", "M4", "M5", "M6"]) : a)
+const WHICH = (a = filter(!=("grand"), ARGS); isempty(a) ? ("grand" in ARGS ? ["M1", "M2", "M3", "M4", "M5", "M8"] : ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]) : a)
 const STSIZES = GRAND ? [(50, 30), (100, 60)] : [(6, 4), (10, 6)]
 const NSIZES = GRAND ? [50, 100] : [6, 10]
 const EUCL = !GRAND                 # Karcher pour la métrique euclidienne de Stiefel (petites tailles seulement)
@@ -348,6 +348,98 @@ if "M6" in WHICH
             w = fill(1 / N, N); Ls = [Diagonal([2.0, 1.0]) + 1e-3 * [0.0 0; c[l] bb[l]] for l in 1:N]
             Ps = [L * L' for L in Ls]; H = harmonic_spd(Ps, w); Lb = mean_euclid_chol(Ls, w); M = mean_logchol(Ls, w)
             @printf("corr(b,c) = %.3f : H⋠L̄L̄ᵀ %-5s  H⋠MMᵀ %-5s\n", cor(bb, c), !loewner_ge(Lb * Lb', H)[1], !loewner_ge(M * M', H)[1])
+        end
+    end
+end
+
+# ------------------------------------------------------------------ M7 : incidence pratique (ampleur des violations, ordre des variables, coût des distances)
+if "M7" in WHICH
+    println("\n=== M7. Incidence pratique : ampleur des violations AGHM, dépendance à l'ordre des variables, coût des distances")
+    let rng = MersenneTwister(700)
+        println("-- (a) λ_min(MMᵀ − H) / λ_max(A − H) pour la moyenne log-Cholesky (négatif : MMᵀ passe sous H), 20 tirages")
+        for n in [6, 10, 50], σ in [0.5, 2.0]
+            r = Float64[]
+            for _ in 1:NTRIALS
+                C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
+                Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+                M = mean_logchol([Matrix(cholesky(Symmetric(P)).L) for P in Ps], w)
+                A = mean_euclid_spd(Ps, w); H = harmonic_spd(Ps, w)
+                push!(r, eigmin(Symmetric(M * M' - H)) / eigmax(Symmetric(A - H)))
+            end
+            @printf("n=%2d σ=%.1f : médiane %+.3f, pire %+.3f\n", n, σ, median(r), minimum(r))
+        end
+        println("-- (b) ordre des variables : d_AI(M(P_l), Πᵀ M(Π P_l Πᵀ) Π) / dispersion, Π permutation aléatoire, 20 tirages")
+        for n in [6, 10], σ in [0.5, 2.0]
+            rl = Float64[]; rk = Float64[]; rd = Float64[]
+            for _ in 1:NTRIALS
+                C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
+                Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+                Π = Matrix(1.0I, n, n)[randperm(rng, n), :]; Pp = [Π * P * Π' for P in Ps]
+                lc(Q) = (M = mean_logchol([Matrix(cholesky(Symmetric(P)).L) for P in Q], w); M * M')
+                G = karcher(Ps, w)[1]; disp = sqrt(sum(w[l] * dist_spd(G, Ps[l])^2 for l in 1:NPTS))
+                push!(rl, dist_spd(lc(Ps), Π' * lc(Pp) * Π) / disp)
+                push!(rk, dist_spd(mean_klsym_spd(Ps, w), Π' * mean_klsym_spd(Pp, w) * Π) / disp)
+                push!(rd, dist_spd(mean_ldalpha_spd(Ps, w; α = 0.0)[1], Π' * mean_ldalpha_spd(Pp, w; α = 0.0)[1] * Π) / disp)
+            end
+            @printf("n=%2d σ=%.1f : log-Cholesky méd %.1f %% max %.1f %% | A#H max %.0e | M_0 max %.0e\n", n, σ, 100median(rl), 100maximum(rl), maximum(rk), maximum(rd))
+        end
+        println("-- (c) coût d'une distance, chaque matrice préparée une fois (Cholesky ou inverse), n = 40, 2000 paires")
+        n = 40; Ps = [randspd(n; rng = rng) for _ in 1:20]
+        Ls = [Matrix(cholesky(Symmetric(P)).L) for P in Ps]; Is = [Matrix(inv(Symmetric(P))) for P in Ps]
+        dkl(i, j) = 0.5 * (dot(Is[j], Ps[i]) + dot(Is[i], Ps[j])) - n
+        idx = [(1 + k % 20, 1 + (k + 7) % 20) for k in 1:2000]
+        dist_spd(Ps[1], Ps[2]); dist_chol(Ls[1], Ls[2]); dkl(1, 2)        # compilation
+        t1 = @elapsed for (i, j) in idx; dist_spd(Ps[i], Ps[j]); end
+        t2 = @elapsed for (i, j) in idx; dist_chol(Ls[i], Ls[j]); end
+        t3 = @elapsed for (i, j) in idx; dkl(i, j); end
+        @printf("par paire : affine-invariante %.3f ms | log-Cholesky %.3f ms | KL symétrisée %.3f ms\n", 1000t1 / 2000, 1000t2 / 2000, 1000t3 / 2000)
+    end
+end
+
+# ------------------------------------------------------------------ M8 : moyennes de Stiefel fondées sur des divergences, pour le diagramme ACP
+if "M8" in WHICH
+    println("\n=== M8. Diagramme ACP : choix de Q_τ (p premiers vecteurs propres), écart d_AI(λ_τ⁻¹(Λ_τ, Q_τ), T(G)) comme dans M3")
+    println("    (a) Karcher canonique (signes alignés sur Q_1) ; (b) polar(S̄), divergence chordale / mode de Langevin (signes alignés) ;")
+    println("    (b') polar(S̄) sans alignement ; (c) p premiers vecteurs propres de Σ w Q Qᵀ (projection, Grassmann / Bingham) ;")
+    println("    (d) p premiers vecteurs propres de Σ w Q Λ Qᵀ (projection pondérée) ; (e) p premiers vecteurs propres de A # H")
+    println("    (moyenner dans SPD puis tronquer). Λ_τ = moyenne géométrique des spectres, comme dans M3. Médianes sur $NTRIALS tirages.")
+    let rng = MersenneTwister(800)
+        topp(M, p) = eigen(Symmetric(M); sortby = x -> -x).vectors[:, 1:p]
+        recon(Λ, Q, n, p) = Q * Diagonal(Λ[1:p]) * Q' + exp(mean(log.(Λ[p+1:n]))) * (I - Q * Q')
+        names = ["(a)", "(b)", "(b')", "(c)", "(d)", "(e)"]
+        for (n, p) in STSIZES, σ in [0.1, 0.3, 0.6]
+            res = Dict(k => Float64[] for k in names); tm = Dict(k => 0.0 for k in names); swaps = 0
+            for _ in 1:NTRIALS
+                V = Matrix(qr(randn(rng, n, n)).Q); λc = exp.(range(1.5, -1.5; length = n))
+                C = Matrix(Symmetric(V * Diagonal(λc) * V')); w = dirichlet(NPTS; rng = rng)
+                Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
+                G = karcher(Ps, w)[1]
+                Es = [eigen(Symmetric(P); sortby = x -> -x) for P in Ps]
+                Qraw = [E.vectors[:, 1:p] for E in Es]; Qs = deepcopy(Qraw)
+                for l in 2:NPTS
+                    permuted = false
+                    for j in 1:p
+                        s = dot(Qs[l][:, j], Qs[1][:, j]); abs(s) < 1 / sqrt(2) && (permuted = true); s < 0 && (Qs[l][:, j] .*= -1)
+                    end
+                    swaps += permuted
+                end
+                Λτ = exp.(sum(w[l] * log.(Es[l].values) for l in 1:NPTS))
+                EG = eigen(Symmetric(G); sortby = x -> -x); TG = recon(EG.values, EG.vectors[:, 1:p], n, p)
+                cands = [("(a)", () -> karcher_mean(Qs; w = w, metric = :canonical)[1]),
+                         ("(b)", () -> stiefel_euclid(Qs, w)),
+                         ("(b')", () -> stiefel_euclid(Qraw, w)),
+                         ("(c)", () -> topp(sum(w[l] * Qraw[l] * Qraw[l]' for l in 1:NPTS), p)),
+                         ("(d)", () -> topp(sum(w[l] * Qraw[l] * Diagonal(Es[l].values[1:p]) * Qraw[l]' for l in 1:NPTS), p)),
+                         ("(e)", () -> topp(mean_klsym_spd(Ps, w), p))]
+                for (k, f) in cands
+                    f()                                             # préchauffage (compilation)
+                    t = @elapsed (Q = f()); tm[k] += t
+                    push!(res[k], dist_spd(recon(Λτ, Q, n, p), TG))
+                end
+            end
+            @printf("SPD(%3d), St(%3d,%2d) σ=%.1f, permutés %3d/%d |", n, n, p, σ, swaps, NTRIALS * (NPTS - 1))
+            for k in names; @printf(" %s %.4f [%.2f ms]", k, median(res[k]), 1000tm[k] / NTRIALS); end
+            println()
         end
     end
 end

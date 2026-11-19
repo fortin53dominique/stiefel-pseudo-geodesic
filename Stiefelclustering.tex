@@ -1790,6 +1790,33 @@ $10$ & $2.0$ & 5.4 & 0.3 & $0.0181$ & 14 & 26 & 2.6 & 0.07 & 47 & $0.0081$ & 14 
 \end{tabular}
 \end{table}
 
+\paragraph{Practical incidence}
+The violations of $H\preceq MM\transp$ by the log-Cholesky mean are small:
+$\lambda_{\min}(MM\transp-H)$ is $-1.1\%$ to $-2.3\%$ of $\lambda_{\max}(A-H)$ in median
+and at worst $-9\%$ (experiment M7), of the order of the gaps between the
+candidate means, and Weyl's ordering holds, so that the spectra used by the
+$\pca$ remain bracketed. A larger practical drawback is the dependence of the
+Cholesky factorization on the arbitrary ordering of the variables: averaging
+permuted matrices and permuting back moves the log-Cholesky mean by $6\%$ to
+$25\%$ of the dispersion in median (up to $43\%$), whereas $A\# H$ and $M_0$ are
+invariant up to $10^{-12}$; more generally, the log-Cholesky metric is not
+invariant under congruence, unlike the affine invariant metric and the
+divergences of \cite{MoakherBatchelor2006,CHEBBI20121872}. The efficiency
+argument does not favour the Cholesky means either: once each matrix has been
+prepared (Cholesky factor or inverse), a distance costs $0.26$~ms for the affine
+invariant metric, $0.007$~ms for the log-Cholesky metric and $0.001$~ms for the
+symmetrized Kullback--Leibler divergence, $\half\trace(Q\inv P+P\inv Q)-n$ reducing
+to two scalar products, in $\spdlie(40)$. The symmetrized Kullback--Leibler
+divergence and its closed form mean $A\# H$ thus combine the speed of the
+Cholesky approach with congruence and inversion invariance, the $\aghm$
+inequality and a second order agreement with $G$; it is not a distance, which
+precludes accelerations relying on the triangle inequality, and it requires
+inverses, sensitive to nearly singular covariance matrices. Finally, a K-means
+iteration decreases its objective only if each centroid minimizes the
+dissimilarity used for the assignment: pairing the affine invariant distance used for the
+assignment in \hyautoref{sec:opca} with log-Cholesky centroids offers no such
+guarantee.
+
 \paragraph{Spectra}
 All the singular values of a Stiefel matrix equal one; in $\stiefel(n,p)$ we
 therefore compare the singular values of the weighted average
@@ -1901,6 +1928,61 @@ $10$ & $6$ & $0.90$ & $0.6$ & $0.052$ & $0.035$ & $0.752$ & $0.1032$ & $0.0917$ 
 \end{tabular}
 \end{table}
 
+\paragraph{Divergence based means for the Stiefel factor}
+On $\stiefel(n,p)$ there is no Loewner order, hence no analogue of the $\aghm$
+inequality; for the $\pca$, the relevant criteria are the invariance under the
+signs of the eigenvectors, the robustness to their permutations, the cost and
+the commutation of the diagram. \hyautoref{tab:meansstdiv} compares, on data
+generated as for \hyautoref{tab:meanspca}, five choices of $Q_\tau$:
+(a) the canonical Karcher mean of the $p$ leading eigenvectors, signs aligned on
+$P_1$; (b) their projected average $\polar(\bar S)$, i.e. the mean for the chordal
+divergence $\norm{S-S_l}_F^2$, which is also the maximum likelihood estimate of the
+mode of a matrix Langevin distribution and the projected arithmetic mean advocated
+by \cite{Bouchard2025}, signs aligned; (b') the same without
+alignment; (c) the $p$ leading eigenvectors of $\sum_lw_lQ_lQ_l\transp$, i.e. the
+mean for the projection (chordal Grassmann) distance; (d) the $p$ leading
+eigenvectors of $\sum_lw_lQ_l\Lambda_lQ_l\transp$, i.e. of the arithmetic mean of the
+truncated matrices; (e) the $p$ leading eigenvectors of the divergence based
+mean $A\# H$, i.e. averaging in $\spdlie(n)$ before truncating. The chordal mean (b) is
+close to the Karcher mean (a) at a fraction of its cost, but depends on the
+alignment of the signs: without it (b'), the gap grows by a factor $3.5$ to $20$. The
+projection mean (c) recovers the leading subspace but not the order of the
+eigenvectors within it, since the eigenvalues of $\sum_lw_lQ_lQ_l\transp$ all lie close
+to $1$: the $\pca$ needs ordered eigenvectors, i.e. a point of a flag manifold,
+rather than a subspace. Weighting by the eigenvalues (d) restores the order, does
+not depend on the signs and beats the Karcher mean; averaging in $\spdlie(n)$ before
+truncating (e) is the best choice in all cases, including when eigenvectors are
+permuted, without any logarithm, geodesic or alignment. Since $T(G)$ is built on
+$G$, which $A\# H$ approximates up to $O(\varepsilon^3)$ (\hyautoref{prop:divsecond}),
+(e) is favoured by construction; the experiment nevertheless shows that truncating
+a closed form $\spdlie(n)$ mean reproduces $T(G)$ better than any average of the
+eigenvectors. For the $\pca$ of $\spdlie(n)$ matrices, it is therefore preferable to
+close the diagram of \hyautoref{fig:spdstiefel} in $\spdlie(n)$ (see
+\hyautoref{sec:stiefeltospd}); the Stiefel logarithm, the cut locus and the
+reconstruction of geodesics then remain necessary only for data which are frames
+by nature, for which the chordal mean (b) is the economical choice.
+
+\begin{table}[ht]
+\caption{Choice of $Q_\tau$ in the $\pca$ diagram: median affine invariant distance
+$d(\lambda_\tau\inv(\Lambda_\tau,Q_\tau),T(G))$ over $20$ draws, and number of samples
+whose leading eigenvectors are permuted (experiment M8)}
+\hylabel{tab:meansstdiv}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{cccccccccc}
+\hline
+$n$ & $p$ & $\sigma$ & permuted & (a) Karcher & (b) chordal & (b') unaligned & (c) projection &
+(d) weighted & (e) $A\# H$\\
+\hline
+$6$ & $4$ & $0.1$ & 0/180 & $0.0018$ & $0.0019$ & $0.0197$ & $0.9061$ & $0.0015$ & $0.0013$\\
+$6$ & $4$ & $0.3$ & 0/180 & $0.0177$ & $0.0182$ & $0.0634$ & $0.7319$ & $0.0150$ & $0.0123$\\
+$6$ & $4$ & $0.6$ & 23/180 & $0.1113$ & $0.1216$ & $0.4925$ & $0.8217$ & $0.0800$ & $0.0672$\\
+$10$ & $6$ & $0.1$ & 0/180 & $0.0023$ & $0.0025$ & $0.0494$ & $0.8343$ & $0.0019$ & $0.0014$\\
+$10$ & $6$ & $0.3$ & 0/180 & $0.0185$ & $0.0206$ & $0.2838$ & $0.7973$ & $0.0144$ & $0.0109$\\
+$10$ & $6$ & $0.6$ & 20/180 & $0.0875$ & $0.1033$ & $0.7769$ & $0.8198$ & $0.0582$ & $0.0505$\\
+\hline
+\end{tabular}
+\end{table}
+
 \paragraph{Larger instances}
 The same experiments were run on $\stiefel(50,30)$, $\stiefel(100,60)$,
 $\spdlie(50)$, $\spdlie(100)$, $\ltrilie^+(50)$ and
@@ -1944,6 +2026,13 @@ the fixed point iteration for $M_\alpha$ needs $17$ to $202$ iterations in media
 and in $4$ draws out of $240$, at extreme dispersions, it stagnates at a relative
 residual of $10^{-13}$ to $10^{-12}$ without reaching the stopping tolerance of
 $10^{-13}$, which does not affect the results.
+For the $\pca$ diagram in $\stiefel(50,30)$ and $\stiefel(100,60)$ (experiment M8),
+the ranking of \hyautoref{tab:meansstdiv} is preserved and amplified: at
+$\sigma=0.6$, where $105$ samples out of $180$ have permuted eigenvectors in
+$\spdlie(100)$, the truncation of $A\# H$ is within $0.024$ of $T(G)$ against $0.094$
+for the canonical Karcher mean of the eigenvectors, which then takes $18$~s per
+mean against $7$~ms, while the unaligned chordal mean and the unweighted
+projection mean fail (gaps above $2$).
 
 \begin{table}[ht]
 \caption{Larger instances: weighted Euclidean mean $M_E$ vs Riemannian mean $M_R$
@@ -2066,6 +2155,14 @@ yield  in $\spdlie(n)$,
 \lambda_\tau\inv(\Lambda_\tau,Q_\tau)=
 \begin{bmatrix}Q_\tau&Q_\perp\end{bmatrix}\diag(\Lambda_\tau)\begin{bmatrix}Q_\tau&Q_\perp\end{bmatrix}\transp
 \end{align*}
+The experiments of \hyautoref{sec:meanscomparison} suggest an alternative:
+the componentwise geometric mean of the eigenvalues is not the spectrum of the
+geometric mean $G$ (\hyautoref{tab:meansspecspd}), and averaging the eigenvectors
+on $\stiefel(n,p)$ requires aligning their signs and suffers from their
+permutations, whereas taking for $(\Lambda_\tau,Q_\tau)$ the $p$ leading eigenpairs of
+a closed form divergence based mean such as $A\# H$ reproduces the truncation of
+$G$ more closely at a lower cost (\hyautoref{tab:meansstdiv}). The truncation itself
+remains ill-defined when $\lambda_p$ and $\lambda_{p+1}$ are close.
 
 
 \subsection{Stiefel quasi-geodesic issues}\hylabel{sec:stiefel_issues}

@@ -226,3 +226,15 @@ SPD(100) σ=2.0 | écart à λ(G) méd : A 0.018, L̄L̄ᵀ 0.011, MMᵀ 0.011, 
    LD α=-0.5 : écart à λ(G) méd 0.0086 max 0.0318, écart à λ_g méd 0.049, Weyl violé 0/20
    LD α=+0.0 : écart à λ(G) méd 0.0003 max 0.0019, écart à λ_g méd 0.050, Weyl violé 0/20
    LD α=+0.5 : écart à λ(G) méd 0.0087 max 0.0292, écart à λ_g méd 0.055, Weyl violé 0/20
+
+=== M8. Diagramme ACP : choix de Q_τ (p premiers vecteurs propres), écart d_AI(λ_τ⁻¹(Λ_τ, Q_τ), T(G)) comme dans M3
+    (a) Karcher canonique (signes alignés sur Q_1) ; (b) polar(S̄), divergence chordale / mode de Langevin (signes alignés) ;
+    (b') polar(S̄) sans alignement ; (c) p premiers vecteurs propres de Σ w Q Qᵀ (projection, Grassmann / Bingham) ;
+    (d) p premiers vecteurs propres de Σ w Q Λ Qᵀ (projection pondérée) ; (e) p premiers vecteurs propres de A # H
+    (moyenner dans SPD puis tronquer). Λ_τ = moyenne géométrique des spectres, comme dans M3. Médianes sur 20 tirages.
+SPD( 50), St( 50,30) σ=0.1, permutés   0/180 | (a) 0.0025 [93.10 ms] (b) 0.0034 [0.24 ms] (b') 0.1589 [0.22 ms] (c) 1.7300 [0.44 ms] (d) 0.0016 [0.39 ms] (e) 0.0009 [2.50 ms]
+SPD( 50), St( 50,30) σ=0.3, permutés  10/180 | (a) 0.0178 [248.57 ms] (b) 0.0237 [0.25 ms] (b') 1.1671 [0.33 ms] (c) 1.6817 [0.40 ms] (d) 0.0108 [0.37 ms] (e) 0.0061 [1.78 ms]
+SPD( 50), St( 50,30) σ=0.6, permutés 107/180 | (a) 0.0902 [620.75 ms] (b) 0.1099 [0.28 ms] (b') 2.1022 [0.27 ms] (c) 1.7191 [0.43 ms] (d) 0.0394 [0.35 ms] (e) 0.0268 [2.14 ms]
+SPD(100), St(100,60) σ=0.1, permutés   0/180 | (a) 0.0023 [578.61 ms] (b) 0.0032 [0.93 ms] (b') 0.3832 [0.86 ms] (c) 2.5194 [1.72 ms] (d) 0.0015 [1.47 ms] (e) 0.0006 [7.82 ms]
+SPD(100), St(100,60) σ=0.3, permutés  17/180 | (a) 0.0185 [1107.43 ms] (b) 0.0254 [0.83 ms] (b') 0.9743 [0.91 ms] (c) 2.3600 [1.70 ms] (d) 0.0091 [1.70 ms] (e) 0.0047 [7.46 ms]
+SPD(100), St(100,60) σ=0.6, permutés 105/180 | (a) 0.0937 [17854.85 ms] (b) 0.1306 [0.80 ms] (b') 2.5788 [0.83 ms] (c) 2.3981 [1.53 ms] (d) 0.0529 [1.45 ms] (e) 0.0236 [6.99 ms]
