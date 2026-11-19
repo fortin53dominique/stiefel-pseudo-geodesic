@@ -6,7 +6,7 @@
 include("StiefelGeo.jl")
 using .StiefelGeo, LinearAlgebra, Random, Printf, Statistics
 
-const WHICH = isempty(ARGS) ? ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"] : ARGS
+const WHICH = isempty(ARGS) ? ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"] : ARGS
 mkpath("resultats")
 
 # ------------------------------------------------------------------ E1 : validation Exp/Log
@@ -294,6 +294,81 @@ if "E9" in WHICH
             sw, L, res, tm = out[name]
             @printf("d=%.1f %s : balayages méd %4.0f max %4d | L−Lmin max %.1e | ‖Exp(Log)−B‖ max %.1e | %6.1f ms | non-conv %d/10\n",
                     r, name, median(sw), maximum(sw), maximum(L .- Lmin), maximum(res), 1000median(tm), count(==(2000), sw))
+        end
+    end
+end
+
+# ------------------------------------------------------------------ E10 : Newton sur les nœuds de la tripartition (résultat négatif)
+if "E10" in WHICH
+    println("\n=== E10. Tripartition : leapfrog vs pas de Newton sur (a, b), Log_a A + Log_a b = 0, Log_b a + Log_b B = 0")
+    nlog10 = Ref(0)
+    lg10(X, Y) = (nlog10[] += 1; log_c(X, Y)[1])
+    mid10(A, B) = exp_c(A, lg10(A, B) / 2)
+    tri10(A, B) = [A, polarproj((2A + B) / 3)[1], polarproj((A + 2B) / 3)[1], B]
+    function leapfrog10!(Nn; maxsweep = 2000, tol = 1e-11)
+        for s in 1:maxsweep
+            move = 0.0
+            for parity in (2, 3), j in parity:2:length(Nn)-1
+                new = mid10(Nn[j-1], Nn[j+1]); move = max(move, norm(new - Nn[j])); Nn[j] = new
+            end
+            move < tol && return s
+        end
+        return maxsweep
+    end
+    # résidu en coordonnées dans des bases de T_a, T_b ; jacobienne par différences finies avant ; pas plein
+    function resid10(A, a, b, B, Ba, Bb)
+        Fa = lg10(a, A) + lg10(a, b); Fb = lg10(b, a) + lg10(b, B)
+        return vcat([dot(e, Fa) for e in Ba], [dot(e, Fb) for e in Bb])
+    end
+    function newton10!(Nn; tol = 1e-10, maxit = 30, h = 1e-7)
+        A, a, b, B = Nn
+        for k in 0:maxit
+            Ba = StiefelGeo.tangent_basis_e(a); Bb = StiefelGeo.tangent_basis_e(b); m = length(Ba)
+            r = resid10(A, a, b, B, Ba, Bb)
+            norm(r) < tol && (Nn[2] = a; Nn[3] = b; return k, true)
+            J = zeros(2m, 2m)
+            for i in 1:m
+                J[:, i]     = (resid10(A, exp_c(a, h * Ba[i]), b, B, Ba, Bb) - r) / h
+                J[:, m + i] = (resid10(A, a, exp_c(b, h * Bb[i]), B, Ba, Bb) - r) / h
+            end
+            δ = -(J \ r)
+            a = exp_c(a, sum(δ[i] * Ba[i] for i in 1:m))
+            b = exp_c(b, sum(δ[m + i] * Bb[i] for i in 1:m))
+        end
+        Nn[2] = a; Nn[3] = b
+        return maxit, false
+    end
+    function run10(meth, A, B)
+        nlog10[] = 0; Nn = tri10(A, B); ok = true
+        t = @elapsed begin
+            if meth === :leapfrog
+                ok = leapfrog10!(Nn) < 2000
+            elseif meth === :newton
+                _, ok = newton10!(Nn)
+            else
+                leapfrog10!(Nn; tol = meth); _, ok = newton10!(Nn)
+            end
+        end
+        nl = nlog10[]
+        Dl = 3 * log_c(A, Nn[2])[1]
+        return (L = polyline_length(Nn)[1], res = norm(exp_c(A, Dl) - B), ok = ok, logs = nl, t = t)
+    end
+    meths10 = [("leapfrog", :leapfrog), ("Newton seul", :newton), ("leapfrog→1e-2 + Newton", 1e-2), ("leapfrog→1e-1 + Newton", 1e-1)]
+    let A = randstiefel(6, 3; rng = MersenneTwister(1))      # échauffement (compilation)
+        B = exp_c(A, randtangent(A; len = 1.0, rng = MersenneTwister(2)))
+        for (_, m) in meths10; run10(m, A, B); end
+    end
+    rng = MersenneTwister(3)                                  # mêmes paires qu'E9
+    for r in [2.0, 2.8, 3.0, 3.3]
+        prs = [(A = randstiefel(6, 3; rng = rng); (A, exp_c(A, randtangent(A; len = r, rng = rng)))) for _ in 1:10]
+        R = Dict(nm => [run10(m, A, B) for (A, B) in prs] for (nm, m) in meths10)
+        Lmin = [minimum(R[nm][k].L for (nm, _) in meths10) for k in 1:10]
+        for (nm, _) in meths10
+            x = R[nm]
+            lg = [y.logs for y in x]; tm = [y.t for y in x]
+            @printf("d=%.1f %-23s : logs méd %5.0f max %5d | L−Lmin max %.1e | ‖Exp(Log)−B‖ max %.1e | %6.1f ms méd, %7.1f max | échecs %d/10\n",
+                    r, nm, median(lg), maximum(lg), maximum([y.L for y in x] .- Lmin), maximum([y.res for y in x]),
+                    1000median(tm), 1000maximum(tm), count(y -> !y.ok, x))
         end
     end
 end
