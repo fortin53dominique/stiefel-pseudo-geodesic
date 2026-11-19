@@ -1517,6 +1517,19 @@ $\xi_l\sim\mathcal N(0,1)$, and weights $w$ drawn from the uniform
 reported. The Julia code is \texttt{julia/moyennes.jl} and
 \texttt{julia/MoyennesGeo.jl}, its output \texttt{julia/resultats/moyennes.txt}.
 
+Most of these experiments confirm known facts: the projected arithmetic mean
+is a close substitute for Riemannian barycenters in $\stiefel(n,p)$
+\cite{Bouchard2025}; $H\preceq G\preceq A$ for the affine invariant mean
+\cite{Bhatia2007,LawsonLim2011}, which departs from the log-Euclidean and
+arithmetic means as the dispersion grows \cite{Arsigny2007}; the log-Cholesky
+mean has a closed form whose determinant is the geometric mean of the
+determinants \cite{lin2019riemannian}. The observations that we did not find in
+the literature are empirical: the systematic violation of $H\preceq MM\transp$
+by the log-Cholesky mean while $MM\transp\preceq A$ and Weyl's ordering of the
+eigenvalues almost always hold, the growth with the dimension of the gap
+between the arithmetic and affine invariant means at equal dispersion per
+direction, and the behaviour of the $\pca$ diagram of \hyautoref{fig:spdstiefel}.
+
 The Euclidean means have closed forms in all three manifolds:
 $M_E=\polar(\bar S)$ in $\stiefel(n,p)$ (\hyautoref{sec:steuclid}),
 the arithmetic mean $A=\bar P$ in $\spdlie(n)$ (\hyautoref{sec:sdpeuclid})
@@ -1750,7 +1763,9 @@ $\ltrilie^+(100)$\footnote{Script \texttt{julia/moyennes.jl} with option \texttt
 output in \texttt{julia/resultats/moyennes\_grand.txt}.},
 the Riemannian mean in $\stiefel(n,p)$ being computed for the canonical metric
 only: the logarithm of the Euclidean metric, by shooting with a finite difference
-Jacobian, would involve about $4200$ unknowns in $\stiefel(100,60)$.
+Jacobian, would involve about $4200$ unknowns in $\stiefel(100,60)$; a dedicated
+algorithm exists for the family of metrics including the Euclidean one
+\cite{Mataigne2024}, which we did not use.
 At a fixed total length $\sigma$, the dispersion spreads over
 $n(n+1)/2$ directions ($5050$ in $\spdlie(100)$ against $55$ in $\spdlie(10)$),
 each direction moves less and the means get closer as $n$ grows; for
@@ -1992,7 +2007,14 @@ piecewise geodesic path by canonical midpoints of their neighbours
 shooting in \cite{Sutti2023}) converges to a minimizing canonical
 geodesic, including beyond $0.95\pi$ where the logarithm of
 \cite{Zimmermann2017} fails.
-Starting the relaxation from a tripartition instead, i.e. from the two
+Using as few pieces as possible, as long as the local geodesic problems
+remain solvable, is already the strategy of \cite{Sutti2023}, whose
+leapfrog initialization starts from the smallest partition and refines it only
+when a local shooting fails; the convergence of leapfrog is known to
+deteriorate as the number of pieces grows \cite{SuttiVandereycken2020,ZhangNoakes2023}.
+The tripartition below is thus an instance of this strategy, with a specific
+initialization; the experiments only confirm and quantify the expected gain.
+Starting the relaxation from a tripartition instead of four pieces, i.e. from the two
 projected points $a=\polar(\tinyfrac13(2S_1+S_2))$ and
 $b=\polar(\tinyfrac13(S_1+2S_2))$, and alternately replacing $a$ by the
 canonical midpoint of $S_1$ and $b$, and $b$ by that of $a$ and $S_2$,
@@ -2005,7 +2027,12 @@ slowdown near the cut locus remains: several hundred sweeps for $d\geq3$;
 at $d=3.3$, one pair did not converge within $2000$ sweeps with four pieces,
 whereas the tripartition converged in at most $969$ sweeps.
 This gain is explained by linearizing the leapfrog iteration around the
-geodesic. In constant curvature $K$, moving an endpoint by $\delta$ moves the
+geodesic, in line with the interpretation of leapfrog as a nonlinear
+Gauss--Seidel method \cite{SuttiVandereycken2020} and with the convergence
+rates of \cite{ZhangNoakes2023}, which depend on the number of segments and on
+the manifold and are illustrated on the sphere; we have not checked whether the
+closed form below is contained there, and present it as a quantitative
+confirmation rather than a new result. In constant curvature $K$, moving an endpoint by $\delta$ moves the
 midpoint of a geodesic of length $2h$ by $\delta/(2\cos(\sqrt K h))$ (Jacobi
 fields), so that the relaxation of $m$ pieces of length $h=d/m$ is a
 Gauss--Seidel iteration on a tridiagonal operator, with contraction rate
@@ -2099,7 +2126,7 @@ P_2= L_2L_2\transp=\begin{bmatrix}64& -48\\ -48& 52\end{bmatrix}
 \end{cases}\\
 \end{align*}
 therefore $A\succeq Q\not\succeq H$ and the $\aghm$ inequality is violated,
-although $\det Q=\sqrt{\det P_1\det P_2}=768$; the affine invariant mean
+although its determinant $\det Q=768$ is the geometric mean $\sqrt{\det P_1\det P_2}$; the affine invariant mean
 $G$, with $\Lambda(G)=[13.150,\ 58.405]$, satisfies $A\succeq G\succeq H$.
 The Euclidean mean of the Cholesky factors $\bar L=(L_1+L_2)/2$ violates the
 inequality as well, but only on the harmonic side:
@@ -2143,7 +2170,10 @@ open issues along the K-means algorithm iterations:
   points of the $\stiefel(n,p)$ manifold, beyond the convergence domain
   of the Riemannian logarithm (about $0.8\pi$): piecewise geodesic paths
   obtained by midpoint splitting and relaxed by the leapfrog algorithm
-  \cite{Noakes1998,Sutti2023} converge to it, at a high computational cost,
+  \cite{Noakes1998,Sutti2023} converge to it, at a high computational cost;
+  starting from as few pieces as possible, e.g. a tripartition, halves the
+  number of sweeps, as expected from \cite{SuttiVandereycken2020,ZhangNoakes2023},
+  and multiple shooting \cite{Sutti2023} then converges quadratically,
 \item[$\bullet$] minimizing the sum of the squared
   Riemannian distances to a set of matrices in $\ltrilie^+(n)$
   constrained by two semi-definite positiveness constraints. 
@@ -2171,6 +2201,14 @@ All three major issues are serious obstructions to an actual $\pca$ of second or
 statistics clustering which is aimed at.
 
 
+
+\section*{Use of AI assistance}
+The numerical experiments reported in this article (Julia code and outputs in
+the \texttt{julia} directory of the accompanying repository), as well as several
+checks of the statements of the draft, were carried out with the assistance
+of Claude (Anthropic), through claude.ai, in order to verify the expected
+behaviour of the numerical computations. The author remains responsible for
+the content of the article.
 
 %%% \bibliographystyle{plainnat}%%ksfh_nat}%%[99]%%[99]%{alpha}&abbrv&plainnat
 \bibliographystyle{abbrvnat}
