@@ -109,7 +109,8 @@ inconnues pour St(100,60).
   proche de G (≤ 4 % de la dispersion en médiane en taille 6 et 10, ≤ 7,6 % en taille 50 et 100 même à dispersion
   extrême), puis A # H. Au second ordre (proposition 7.2 du draft, vérifiée dans M6) : A # H = (A+H)/2 + O(ε⁴),
   M_α = ((1+α)A + (1−α)H)/2 + O(ε³), donc G, A # H et M_0 coïncident à O(ε³). Coût : A # H une racine carrée
-  matricielle ; M_α 17 à 117 itérations de N inversions (moins de 5 ms en taille 10, 0,2 s en taille 100).
+  matricielle ; M_α 17 à 202 itérations de N inversions en médiane, d'autant plus que α est grand (moins de 5 ms en taille 10,
+  jusqu'à 0,6 s en taille 100).
 - **Limite.** Aux dispersions extrêmes, 4 tirages sur 240 atteignent la limite de 10 000 itérations sans la
   tolérance relative de 1e-13 : le résidu du point fixe y est de 1e-13 à 1e-12 (précision machine), et la solution
   à 1e-10 près ; aucun effet sur les résultats.
