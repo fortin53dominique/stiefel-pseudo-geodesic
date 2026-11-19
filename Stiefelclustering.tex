@@ -1638,6 +1638,28 @@ The price is a logarithm over $2d/3$ instead of $d/2$, and the
 slowdown near the cut locus remains: several hundred sweeps for $d\geq3$;
 at $d=3.3$, one pair did not converge within $2000$ sweeps with four pieces,
 whereas the tripartition converged in at most $969$ sweeps.
+This gain is explained by linearizing the leapfrog iteration around the
+geodesic. In constant curvature $K$, moving an endpoint by $\delta$ moves the
+midpoint of a geodesic of length $2h$ by $\delta/(2\cos(\sqrt K h))$ (Jacobi
+fields), so that the relaxation of $m$ pieces of length $h=d/m$ is a
+Gauss--Seidel iteration on a tridiagonal operator, with contraction rate
+\begin{align*}
+\rho_m=\left(\frac{\cos(\pi/m)}{\cos(\sqrt K\,d/m)}\right)^2.
+\end{align*}
+In flat space, $\rho_3=1/4$ and $\rho_4=1/2$, hence exactly half as many
+sweeps; as $\sqrt K\,d$ tends to the conjugate distance $\pi$, $\rho_m\to1$
+for every $m$, which is the observed slowdown, and the ratio
+$\ln\rho_3/\ln\rho_4$ tends to $4\tan(\pi/3)/(3\tan(\pi/4))\approx2.31$.
+Fitting the effective curvature on the measured $\rho_4$ predicts the measured
+$\rho_3$ to three decimals in $\stiefel(6,3)$ for $d$ from $0.3$ to $3.3$
+(ratios $2.00$ to $2.27$). Fewer pieces converge faster, but each midpoint
+requires a logarithm between nodes at distance $2d/m$: $m=3$ is the smallest
+number of pieces for which it remains shorter than $d$.
+Near the cut locus, $d^2(X,Y)=\min_k\ell_k(X,Y)^2$ over the families of
+geodesics joining $X$ and $Y$, so that the choice of branch becomes
+combinatorial; this accounts for the irregularities observed there (fewer
+sweeps at $d=3.3$ than at $d=3$, the relaxation converging to a geodesic
+shorter than $3.3$, and the isolated non-convergence).
 In orthogonal case $\stiefel(n,n)$ where the
 $-1$ eigenvalue does not pose any problem, we encounter the
 numerical expression swell that leads too to an overflow for

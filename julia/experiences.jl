@@ -6,7 +6,7 @@
 include("StiefelGeo.jl")
 using .StiefelGeo, LinearAlgebra, Random, Printf, Statistics
 
-const WHICH = isempty(ARGS) ? ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"] : ARGS
+const WHICH = isempty(ARGS) ? ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"] : ARGS
 mkpath("resultats")
 
 # ------------------------------------------------------------------ E1 : validation Exp/Log
@@ -370,5 +370,47 @@ if "E10" in WHICH
                     r, nm, median(lg), maximum(lg), maximum([y.L for y in x] .- Lmin), maximum([y.res for y in x]),
                     1000median(tm), 1000maximum(tm), count(y -> !y.ok, x))
         end
+    end
+end
+
+# ------------------------------------------------------------------ E11 : taux de contraction du leapfrog, modèle de Gauss–Seidel
+if "E11" in WHICH
+    println("\n=== E11. Taux de contraction du leapfrog (m = 4 et m = 3 morceaux) vs modèle ρ_m = (cos(π/m)/cos(√K d/m))²")
+    mid11(A, B) = exp_c(A, log_c(A, B)[1] / 2)
+    tri11(A, B) = [A, polarproj((2A + B) / 3)[1], polarproj((A + 2B) / 3)[1], B]
+    # taux asymptotique : rapport géométrique moyen des déplacements successifs entre 1e-4 et 1e-10
+    function rate11(Nn; maxsweep = 3000)
+        mv = Float64[]
+        for s in 1:maxsweep
+            m = 0.0
+            for parity in (2, 3), j in parity:2:length(Nn)-1
+                new = mid11(Nn[j-1], Nn[j+1]); m = max(m, norm(new - Nn[j])); Nn[j] = new
+            end
+            push!(mv, m); m < 1e-12 && break
+        end
+        k = findall(x -> 1e-10 < x < 1e-4, mv)
+        length(k) < 3 && return NaN
+        return exp((log(mv[k[end]]) - log(mv[k[1]])) / (k[end] - k[1]))
+    end
+    rho11(m, x) = (cos(pi / m) / cos(x / m))^2              # x = √K d
+    function fit11(r4)                                       # √K d tel que ρ_4 = r4
+        lo, hi = 0.0, pi - 1e-9
+        for _ in 1:100; mid = (lo + hi) / 2; rho11(4, mid) < r4 ? (lo = mid) : (hi = mid); end
+        return lo
+    end
+    @printf("modèle plat : ρ_3 = %.3f, ρ_4 = %.3f, rapport des balayages ln ρ_3 / ln ρ_4 = %.2f ; limite au point conjugué %.2f\n",
+            rho11(3, 0), rho11(4, 0), log(rho11(3, 0)) / log(rho11(4, 0)), 4tan(pi / 3) / (3tan(pi / 4)))
+    rng = MersenneTwister(3)
+    for r in [0.3, 1.0, 2.0, 2.8, 3.0, 3.3]
+        r4s, r3s = Float64[], Float64[]
+        for _ in 1:10
+            A = randstiefel(6, 3; rng = rng); B = exp_c(A, randtangent(A; len = r, rng = rng))
+            push!(r4s, rate11(dc_nodes(A, B, 2))); push!(r3s, rate11(tri11(A, B)))
+        end
+        ok = .!(isnan.(r4s) .| isnan.(r3s))
+        pr = [rho11(3, fit11(x)) for x in r4s[ok]]
+        @printf("d=%.1f : ρ_4 mesuré %.3f | ρ_3 mesuré %.3f | √K d ajusté %.2f | ρ_3 prédit %.3f | rapport mesuré %.2f, prédit %.2f (%d/10 paires)\n",
+                r, median(r4s[ok]), median(r3s[ok]), median(fit11.(r4s[ok])), median(pr),
+                median(log.(r3s[ok]) ./ log.(r4s[ok])), median(log.(pr) ./ log.(r4s[ok])), count(ok))
     end
 end
