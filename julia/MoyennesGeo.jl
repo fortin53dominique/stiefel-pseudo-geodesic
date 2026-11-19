@@ -12,7 +12,7 @@ module MoyennesGeo
 using LinearAlgebra, Random
 
 export dirichlet, randspd, randtangent_spd, exp_spd, log_spd, dist_spd, mean_euclid_spd, karcher_spd,
-       harmonic_spd, loewner_ge, exp_chol, dist_chol, randtangent_chol, mean_euclid_chol, mean_logchol,
+       harmonic_spd, geomean2_spd, mean_klsym_spd, mean_ldalpha_spd, loewner_ge, exp_chol, dist_chol, randtangent_chol, mean_euclid_chol, mean_logchol,
        objective
 
 symm(A) = (A + A') / 2
@@ -90,6 +90,41 @@ function karcher_spd(Ps, w; tol = 1e-12, maxit = 200)
         end
     end
     return G, maxit
+end
+
+"Moyenne géométrique de deux matrices SPD : A # B = A^½ (A^-½ B A^-½)^½ A^½."
+function geomean2_spd(A, B)
+    R = spdfun(sqrt, A); Ri = spdfun(x -> 1 / sqrt(x), A)
+    return symm(R * spdfun(sqrt, Ri * B * Ri) * R)
+end
+
+"""
+Moyenne pondérée pour la divergence de Kullback–Leibler symétrisée
+KL_s(P,Q) = ½ tr(Q⁻¹P + P⁻¹Q − 2I) : A # H, moyenne géométrique des moyennes arithmétique et
+harmonique pondérées (Moakher et Batchelor 2006, lemme 17.4.3 et définition 17.4.5). Forme close.
+"""
+mean_klsym_spd(Ps, w) = geomean2_spd(mean_euclid_spd(Ps, w), harmonic_spd(Ps, w))
+
+"""
+    mean_ldalpha_spd(Ps, w; α, tol, maxit) -> (M, itérations)
+
+Moyenne (à droite) relative à la log-déterminant α-divergence de Chebbi et Moakher (2012),
+D^α(A,B) = 4/(1−α²) log det(½(1−α)A + ½(1+α)B) / (det A^{(1−α)/2} det B^{(1+α)/2}), |α| < 1 :
+solution de Σ w_l (½(1−α)P_l + ½(1+α)P)⁻¹ = P⁻¹ (équation (15), pondérée), calculée par leur
+algorithme 1 : P ← (Σ w_l (½(1−α)P_l + ½(1+α)P)⁻¹)⁻¹, initialisé en A (convergence monotone,
+prop. 3.12) ; H ⪯ M ⪯ A (prop. 3.11). Arrêt quand ‖P_{k+1} − P_k‖_F < tol ‖P_k‖_F.
+"""
+function mean_ldalpha_spd(Ps, w; α = 0.0, tol = 1e-13, maxit = 10_000)
+    a, b = (1 - α) / 2, (1 + α) / 2
+    P = mean_euclid_spd(Ps, w)
+    for k in 1:maxit
+        Pn = symm(inv(symm(sum(w[l] * inv(symm(a * Ps[l] + b * P)) for l in eachindex(Ps)))))
+        if norm(Pn - P) < tol * norm(P)
+            return Pn, k
+        end
+        P = Pn
+    end
+    return P, maxit
 end
 
 "A ⪰ B au sens de Loewner, à la tolérance relative près ; renvoie aussi λ_min(A − B)."
