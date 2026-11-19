@@ -3,7 +3,7 @@
 - `StiefelGeo.jl` : module (exp/log canoniques, exp euclidienne, quasi-géodésiques de Silva Leite
   sous forme économique Bendokat–Zimmermann, projection polaire, subdivision D&C, trajectoires brisées ; métrique euclidienne :
   `exp_e`, `log_e` (tir de Gauss–Newton), `dist_e`, `karcher_mean`).
-- `experiences.jl` : expériences E1–E8 du rapport (E8 : métrique euclidienne, choix du projet). `julia experiences.jl` (tout) ou `julia experiences.jl E5`.
+- `experiences.jl` : expériences E1–E9 du rapport (E8 : métrique euclidienne, choix du projet ; E9 : tripartition + leapfrog). `julia experiences.jl` (tout) ou `julia experiences.jl E5`.
   Les tableaux s'affichent ; E5 écrit aussi `resultats/E5.csv`.
 - Dépendances : bibliothèque standard uniquement (LinearAlgebra, Random, Printf, Statistics).
 
