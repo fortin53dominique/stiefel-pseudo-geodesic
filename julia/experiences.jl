@@ -6,7 +6,7 @@
 include("StiefelGeo.jl")
 using .StiefelGeo, LinearAlgebra, Random, Printf, Statistics
 
-const WHICH = isempty(ARGS) ? ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"] : ARGS
+const WHICH = isempty(ARGS) ? ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"] : ARGS
 mkpath("resultats")
 
 # ------------------------------------------------------------------ E1 : validation Exp/Log
@@ -251,5 +251,49 @@ if "E8" in WHICH
         end
         r = median(R; dims = 1)
         @printf("σ=%.1f  itérations %.0f  d_e(moyenne projetée, Karcher) %.1e\n", σ, r[1], r[2])
+    end
+end
+
+# ------------------------------------------------------------------ E9 : tripartition + leapfrog
+if "E9" in WHICH
+    println("\n=== E9. Tripartition (a, b projetés en 1/3, 2/3) + leapfrog vs D&C 4 morceaux + leapfrog")
+    midc9(A, B) = exp_c(A, log_c(A, B)[1] / 2)
+    function leapfrog9!(N; maxsweep = 2000, tol = 1e-11)
+        for s in 1:maxsweep
+            move = 0.0
+            for parity in (2, 3), j in parity:2:length(N)-1
+                new = midc9(N[j-1], N[j+1]); move = max(move, norm(new - N[j])); N[j] = new
+            end
+            move < tol && return s
+        end
+        return maxsweep
+    end
+    trinodes(A, B) = [A, polarproj((2A + B) / 3)[1], polarproj((A + 2B) / 3)[1], B]
+    inits = [("D&C 4 morceaux", (A, B) -> dc_nodes(A, B, 2)), ("tripartition   ", trinodes)]
+    let A = randstiefel(6, 3; rng = MersenneTwister(1))      # échauffement (compilation)
+        B = exp_c(A, randtangent(A; len = 1.0, rng = MersenneTwister(2)))
+        for (_, f) in inits; leapfrog9!(f(A, B)); end
+    end
+    rng = MersenneTwister(3)
+    n, p = 6, 3
+    for r in [2.0, 2.8, 3.0, 3.3]
+        prs = [(A = randstiefel(n, p; rng = rng); (A, exp_c(A, randtangent(A; len = r, rng = rng)))) for _ in 1:10]
+        out = Dict{String, Any}()
+        for (name, f) in inits
+            sw, L, res, tm = Int[], Float64[], Float64[], Float64[]
+            for (A, B) in prs
+                Nt = f(A, B)
+                t = @elapsed (s = leapfrog9!(Nt))
+                Dl = (length(Nt) - 1) * log_c(A, Nt[2])[1]
+                push!(sw, s); push!(L, polyline_length(Nt)[1]); push!(res, norm(exp_c(A, Dl) - B)); push!(tm, t)
+            end
+            out[name] = (sw, L, res, tm)
+        end
+        Lmin = min.(out[inits[1][1]][2], out[inits[2][1]][2])
+        for (name, _) in inits
+            sw, L, res, tm = out[name]
+            @printf("d=%.1f %s : balayages méd %4.0f max %4d | L−Lmin max %.1e | ‖Exp(Log)−B‖ max %.1e | %6.1f ms | non-conv %d/10\n",
+                    r, name, median(sw), maximum(sw), maximum(L .- Lmin), maximum(res), 1000median(tm), count(==(2000), sw))
+        end
     end
 end

@@ -248,3 +248,13 @@ K=16 ℓ=0.15 θ=0.6 : L_traj=2.4000 d_e=1.8907 | D&C m=1,4,16 : 1.8907 1.8907 1
 σ=0.5  itérations 5  d_e(moyenne projetée, Karcher) 5.1e-03
 σ=0.8  itérations 6  d_e(moyenne projetée, Karcher) 8.8e-03
 σ=1.1  itérations 10  d_e(moyenne projetée, Karcher) 6.3e-02
+
+=== E9. Tripartition (a, b projetés en 1/3, 2/3) + leapfrog vs D&C 4 morceaux + leapfrog
+d=2.0 D&C 4 morceaux : balayages méd   50 max   55 | L−Lmin max 4.4e-16 | ‖Exp(Log)−B‖ max 3.3e-11 |   21.3 ms | non-conv 0/10
+d=2.0 tripartition    : balayages méd   26 max   28 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.1e-11 |    8.3 ms | non-conv 0/10
+d=2.8 D&C 4 morceaux : balayages méd  107 max  178 | L−Lmin max 4.4e-16 | ‖Exp(Log)−B‖ max 2.7e-11 |   61.4 ms | non-conv 0/10
+d=2.8 tripartition    : balayages méd   51 max   84 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 9.9e-12 |   29.0 ms | non-conv 0/10
+d=3.0 D&C 4 morceaux : balayages méd  174 max  765 | L−Lmin max 3.1e-15 | ‖Exp(Log)−B‖ max 2.6e-11 |  110.9 ms | non-conv 0/10
+d=3.0 tripartition    : balayages méd   80 max  345 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.2e-11 |   47.8 ms | non-conv 0/10
+d=3.3 D&C 4 morceaux : balayages méd  106 max  427 | L−Lmin max 2.7e-15 | ‖Exp(Log)−B‖ max 2.8e-11 |   62.8 ms | non-conv 0/10
+d=3.3 tripartition    : balayages méd   50 max  194 | L−Lmin max 1.8e-15 | ‖Exp(Log)−B‖ max 1.0e-11 |   27.1 ms | non-conv 0/10

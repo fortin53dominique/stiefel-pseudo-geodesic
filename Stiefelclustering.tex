@@ -1626,6 +1626,15 @@ piecewise geodesic path by canonical midpoints of their neighbours
 shooting in \cite{Sutti2023}) converges to a minimizing canonical
 geodesic, including beyond $0.95\pi$ where the logarithm of
 \cite{Zimmermann2017} fails.
+Starting the relaxation from a tripartition instead, i.e. from the two
+projected points $a=\polar(\tinyfrac13(2S_1+S_2))$ and
+$b=\polar(\tinyfrac13(S_1+2S_2))$, and alternately replacing $a$ by the
+canonical midpoint of $S_1$ and $b$, and $b$ by that of $a$ and $S_2$,
+reaches the same geodesic with about half as many sweeps: in
+$\stiefel(6,3)$, for $d$ from $2$ to $3.3$, the median number of sweeps
+drops from $50$--$174$ (four pieces) to $26$--$80$, and the computing time
+by a factor $2$ to $3$. The price is a logarithm over $2d/3$ instead of $d/2$, and the
+slowdown near the cut locus remains (up to $345$ sweeps at $d=3$).
 In orthogonal case $\stiefel(n,n)$ where the
 $-1$ eigenvalue does not pose any problem, we encounter the
 numerical expression swell that leads too to an overflow for
