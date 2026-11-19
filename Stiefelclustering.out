@@ -1,0 +1,25 @@
+\BOOKMARK [1][]{section.1}{Introduction}{}% 1
+\BOOKMARK [1][]{section.2}{Notations}{}% 2
+\BOOKMARK [1][]{section.3}{Gra\337mann manifold}{}% 3
+\BOOKMARK [1][]{section.4}{Stiefel manifold}{}% 4
+\BOOKMARK [2][]{subsection.4.1}{Gradient and Hessian}{section.4}% 5
+\BOOKMARK [2][]{subsection.4.2}{Weighted Euclidean Mean}{section.4}% 6
+\BOOKMARK [2][]{subsection.4.3}{Weighted Riemannian Mean}{section.4}% 7
+\BOOKMARK [1][]{section.5}{Symmetric Definite Positive manifold}{}% 8
+\BOOKMARK [2][]{subsection.5.1}{Gradient and Hessian}{section.5}% 9
+\BOOKMARK [2][]{subsection.5.2}{Weighted Euclidean Mean}{section.5}% 10
+\BOOKMARK [2][]{subsection.5.3}{Weighted Riemannian Mean}{section.5}% 11
+\BOOKMARK [1][]{section.6}{Cholesky decomposition manifold}{}% 12
+\BOOKMARK [2][]{subsection.6.1}{Gradient and Hessian}{section.6}% 13
+\BOOKMARK [2][]{subsection.6.2}{Weighted Euclidean Mean}{section.6}% 14
+\BOOKMARK [2][]{subsection.6.3}{Weighted Riemannian Mean}{section.6}% 15
+\BOOKMARK [1][]{section.7}{Principal Component Analysis of matrices in s+\(n\)}{}% 16
+\BOOKMARK [2][]{subsection.7.1}{Inverse mapping `39`42`"613A``45`47`"603ASt\(n,p\) to s+\(n\)}{section.7}% 17
+\BOOKMARK [2][]{subsection.7.2}{Stiefel quasi-geodesic issues}{section.7}% 18
+\BOOKMARK [3][]{subsubsection.7.2.1}{principal logarithm of }{subsection.7.2}% 19
+\BOOKMARK [3][]{subsubsection.7.2.2}{principal logarithm of }{subsection.7.2}% 20
+\BOOKMARK [3][]{subsubsection.7.2.3}{piecewise quasi-geodesics retrieval}{subsection.7.2}% 21
+\BOOKMARK [2][]{subsection.7.3}{Cholesky vs `39`42`"613A``45`47`"603ASDP \040manifold issues}{section.7}% 22
+\BOOKMARK [1][]{section.8}{Concluding remarks}{}% 23
+\BOOKMARK [1][]{appendix.A}{Orthonormal complement}{}% 24
+\BOOKMARK [1][]{appendix.B}{Matrix exponential and logarithm differentials}{}% 25

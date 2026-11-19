@@ -1,0 +1,70 @@
+\begin{thebibliography}{8}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Al-Mohy et~al.(2013)Al-Mohy, Higham, and Relton]{AHR13}
+A.~H. Al-Mohy, N.~J. Higham, and S.~D. Relton.
+\newblock Computing the {F}réchet derivative of the matrix logarithm and
+  estimating the condition number.
+\newblock \emph{SIAM J. Sci. Comp.}, 35\penalty0 (4):\penalty0 394--410, 2013.
+\newblock \doi{10.1137/110852553}.
+
+\bibitem[Dolcetti and Pertici(2016)]{DolcettiPertici2016}
+A.~Dolcetti and D.~Pertici.
+\newblock Skew symmetric logarithms and geodesics on $o_n(\rr)$.
+\newblock \emph{Advances in Geometry}, 11 2016.
+\newblock \doi{10.1515/advgeom-2018-0012}.
+
+\bibitem[Forstall et~al.(2011)Forstall, Herman, Li, Sze, and
+  Yannello]{FORSTALL2011285}
+V.~Forstall, A.~Herman, C.-K. Li, N.-S. Sze, and V.~Yannello.
+\newblock Preservers of eigenvalue inclusion sets of matrix products.
+\newblock \emph{Linear Algebra and its Applications}, 434\penalty0
+  (1):\penalty0 285 -- 293, 2011.
+\newblock ISSN 0024-3795.
+\newblock \doi{https://doi.org/10.1016/j.laa.2010.08.016}.
+\newblock URL
+  \url{http://www.sciencedirect.com/science/article/pii/S0024379510004246}.
+
+\bibitem[Fortin(2019)]{Fortin2019orthogonal}
+D.~Fortin.
+\newblock Computing means and {R}odrigues' coefficients in the group of
+  orthogonal matrices.
+\newblock http://dx.doi.org/10.13140/RG.2.2.31042.227, 2019.
+\newblock URL \url{http://dx.doi.org/10.13140/RG.2.2.31042.227}.
+
+\bibitem[Gawlik and Leok(2018)]{DBLP:journals/siammax/GawlikL18}
+E.~S. Gawlik and M.~Leok.
+\newblock High-order retractions on matrix manifolds using projected
+  polynomials.
+\newblock \emph{{SIAM} J. Matrix Analysis Applications}, 39\penalty0
+  (2):\penalty0 801--828, 2018.
+\newblock \doi{10.1137/17M1130459}.
+\newblock URL \url{https://doi.org/10.1137/17M1130459}.
+
+\bibitem[Moakher and Z{\'{e}}ra{\"{\i}}(2011)]{DBLP:journals/jmiv/MoakherZ11}
+M.~Moakher and M.~Z{\'{e}}ra{\"{\i}}.
+\newblock The riemannian geometry of the space of positive-definite matrices
+  and its application to the regularization of positive-definite matrix-valued
+  data.
+\newblock \emph{Journal of Mathematical Imaging and Vision}, 40\penalty0
+  (2):\penalty0 171--187, 2011.
+\newblock \doi{10.1007/s10851-010-0255-x}.
+\newblock URL \url{https://doi.org/10.1007/s10851-010-0255-x}.
+
+\bibitem[Qiu et~al.(2017)Qiu, Zhou, and Xie]{Qiu2017DeepAO}
+Y.~Qiu, G.~Zhou, and K.~Xie.
+\newblock Deep approximately orthogonal nonnegative matrix factorization for
+  clustering.
+\newblock \emph{ArXiv}, abs/1711.07437, 2017.
+
+\bibitem[{Sato}(2014)]{sato2014riemannian}
+H.~{Sato}.
+\newblock {Riemannian Newton's method for joint diagonalization on the Stiefel
+  manifold with application to ICA}.
+\newblock \emph{arXiv e-prints}, art. arXiv:1403.8064, Mar 2014.
+
+\end{thebibliography}

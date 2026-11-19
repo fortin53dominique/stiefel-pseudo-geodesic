@@ -1,0 +1,1773 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}                % See geometry.pdf to learn the layout options. There are lots.
+% \setlength{\headheight}{1.cm}
+% \setlength{\headsep}{1.cm}
+
+\usepackage[utf8]{inputenc}
+% For the figures
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{ifpdf}
+\usepackage[pdftex,pdfstartview=FitBH,hyperindex=false,
+  bookmarks=true, bookmarksopen=true,
+  nesting=false, %pagebackref=true, 
+  backref=false, breaklinks=true, raiselinks=true,
+  colorlinks=true, linkcolor=red,
+  citecolor=green, filecolor=red,
+  urlcolor=blue]{hyperref}
+\usepackage[pdftex]{graphicx} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%\usepackage{hyperref}
+%%\usepackage{graphicx}
+\DeclareGraphicsRule{.pdftex}{pdf}{.pdftex}{}
+\usepackage{epsfig}
+\usepackage{color}
+\usepackage{subfigure}
+
+\usepackage[T1]{fontenc}  
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amscd}
+\usepackage{epstopdf}
+
+
+
+% For space issues
+\usepackage{fullpage}
+%%\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%%\usepackage[square,nonamebreak,numbers]{natbib}
+\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%%\bibpunct{[}{]}{,}{n}{}{;}
+%%\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%\usepackage{bibspacing}
+
+% For the algorithms
+% \usepackage[ruled,longend,vlined]{algorithm2e}
+% \usepackage[ruled]{algorithm2e}
+\usepackage[longend]{algorithm2e}
+% Theorem definitions
+\usepackage{aliascnt}
+\newaliascnt{alias}{section} %% for autorefnaming
+\newtheorem{theorem}{Theorem}[alias]
+\newtheorem{lemma}{Lemma}[alias]
+%%\aliascntresetthe{alias}
+%%\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}{Proposition}[alias]
+\newtheorem{corollary}{Corollary}[alias]
+\newtheorem{fact}{Fact}[alias]
+\newtheorem{claim}{Claim}[alias]
+%%\newdefinition{definition}{Definition}
+\newtheorem{definition}{Definition}[alias]
+%%\newaliascnt{definition}{theorem}
+\newtheorem{assumption}{Assumption}[alias]
+\newtheorem{conjecture}{Conjecture}[alias]
+\newtheorem{invariant}{Invariant}[alias]
+\newtheorem{example}{Example}%%
+\newtheorem*{notation}{Notation}
+\newtheorem*{convention}{Convention}
+\newtheorem*{note}{Note}
+%%\newdefinition{remark}{Remark}
+\newtheorem{remark}{Remark}[alias]
+\newtheorem{observation}{Observation}[alias]
+\newtheorem{property}{Property}[alias]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%hyperlabels
+\providecommand{\hylabel}[1]{\ifpdf\hypertarget{#1\_l}{}\label{#1}\else\label{#1}\fi}
+\providecommand{\hyref}[1]{\ifpdf\hyperlink{#1\_l}{\ref{#1}}\else\ref{#1}\fi}
+\providecommand{\hyautoref}[1]{\ifpdf\hyperlink{#1\_l}{\autoref{#1}}\else\autoref{#1}\fi}
+\providecommand{\includegraphix}[1]{\ifpdf\includegraphics{#1.pdf}\else\includegraphics{#1.eps}\fi}
+\providecommand{\inputx}[1]{\input{#1_pspdftex}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+% equation labels
+%%%
+\providecommand{\myqed}{\hfill\scalebox{0.6}{\includegraphics{idea.pdf}}} %%{\qed}
+%%pdf labeling
+\providecommand{\hyalgo}[1]{\ifpdf\hypertarget{#1_l}{#1}\else\label{#1_l}#1\fi}
+\providecommand{\hyalgoref}[1]{\ifpdf\hyperlink{#1_l}{#1}\else {#1}\fi}
+\providecommand{\leftvmatrix}{[}
+\providecommand{\rightvmatrix}{]}
+
+\providecommand{\hsh}{\text{\#}}
+
+\providecommand{\optimizer}{Gurobi~} %% CPLEX 
+\providecommand{\license}{Gurobi Individual Academic license} %%CPLEX under IBM Academic Initiative}
+\def\CDname{comparability}%
+\usepackage{url}
+
+%%\usepackage{makeidx}         % allows index generation
+%%\usepackage{multicol}        % used for the two-column index
+
+
+
+
+
+\usepackage{xparse}
+\ProvideDocumentCommand{\Diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\partial_{#2}{#1}}
+%  \IfNoValueTF{#2}{\d_{#1}}{\frac{{d}{#1}}{{d}{#2}}}
+}
+\ProvideDocumentCommand{\diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\frac{{\partial}{#1}}{{\partial}{#2}}}
+}
+\ProvideDocumentCommand{\extdiff}{m+g}{%
+  \IfNoValueTF{#2}{\extder{#1}}{\frac{\extder{#1}}{\extder{#2}}}
+}
+\usepackage{xparse}
+\ProvideDocumentCommand{\diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\frac{{\partial}{#1}}{{\partial}{#2}}}
+}
+\ProvideDocumentCommand{\extdiff}{m+g}{%
+  \IfNoValueTF{#2}{\extder{#1}}{\frac{\extder{#1}}{\extder{#2}}}
+}
+\ProvideDocumentCommand{\commutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{[~]}{#3]}}{[#1\IfNoValueTF{#3}{}{,#3]}}
+}
+\ProvideDocumentCommand{\Commutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\bigl[~\bigr]}{#3\bigr]}}{\bigl[#1\IfNoValueTF{#3}{}{,#3\bigr]}}
+}
+\ProvideDocumentCommand{\anticommutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\{~\}}{#3\}}}{\{#1\IfNoValueTF{#3}{}{,#3\}}}
+}
+\ProvideDocumentCommand{\Anticommutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\bigl\{~\bigr\}}{#3\bigr\}}}{\bigl\{#1\IfNoValueTF{#3}{}{,#3\bigr\}}}
+}
+\ProvideDocumentCommand{\tensor}{m+g+g}{%
+  {#1}{\IfNoValueTF{#2}{}{^{#2}}}\IfNoValueTF{#3}{}{_{#3}}
+}
+\DeclareMathOperator{\cond}{\text{cond}}
+\DeclareMathOperator{\connectivity}{\text{con}}
+\DeclareMathOperator{\contract}{\widehat{\connectivity}}
+\DeclareMathOperator{\grad}{\text{grad}}
+\DeclareMathOperator{\hess}{\text{Hess}}
+\DeclareMathOperator{\jacobian}{\mathbf{D}}
+\DeclareMathOperator{\connection}{\nabla}
+\DeclareMathOperator{\christoffel}{\Gamma}
+\DeclareMathOperator{\compo}{\circ}
+\DeclareMathOperator{\kron}{\otimes}  %{\otimes}
+\DeclareMathOperator{\extder}{\mathbf{d}}
+\DeclareMathOperator{\covder}{\mathbf{D}}
+\DeclareMathOperator{\allones}{\mathbf{1}}
+\DeclareMathOperator{\adjoint}{\text{ad}}
+\DeclareMathOperator{\rnc}{\text{RNC}}
+\DeclareMathOperator{\SDP}{\text{SDP}}
+\DeclareMathOperator{\euclid}{\text{Eu}}
+\DeclareMathOperator{\grassmann}{\text{Gr}}
+\DeclareMathOperator{\stiefel}{\text{St}}
+\DeclareMathOperator{\symm}{\text{sym}}
+\DeclareMathOperator{\odd}{\text{skew}}
+\DeclareMathOperator{\cayley}{\text{Cay}}
+\DeclareMathOperator{\crossprod}{\times}
+\DeclareMathOperator{\diag}{\text{diag}}
+\DeclareMathOperator{\ltri}{\text{Ltri}}
+\DeclareMathOperator{\utri}{\text{Utri}}
+\DeclareMathOperator{\image}{\text{Im}}
+\DeclareMathOperator{\kernel}{\text{Ker}}
+\DeclareMathOperator{\rank}{\text{rank}}
+\DeclareMathOperator{\trace}{\text{trace}}
+\DeclareMathOperator{\sign}{\text{sign}}
+
+%%auto hyperef names
+\providecommand{\algocflineautorefname}{Algorithm}
+\providecommand{\assumptionautorefname}{Assumption}
+\providecommand{\claimautorefname}{Claim}
+\providecommand{\conjectureautorefname}{Conjecture}
+\providecommand{\corollaryautorefname}{Corollary}
+\providecommand{\definitionautorefname}{Definition}
+\providecommand{\equationautorefname}{Equation}
+\providecommand{\exampleautorefname}{Example}
+\providecommand{\figautorefname}{Figure}
+\providecommand{\factautorefname}{Fact}
+\providecommand{\invariantautorefname}{Invariant}
+\providecommand{\lemmaautorefname}{Lemma}
+\providecommand{\observationautorefname}{Observation}
+\providecommand{\propertyautorefname}{Property}
+\providecommand{\propositionautorefname}{Proposition}
+\providecommand{\remarkautorefname}{Remark}
+\providecommand{\theoremautorefname}{Theorem}
+
+
+
+\providecommand{\spd}{\text{SPD}}
+\providecommand{\pca}{\text{PCA}}
+\providecommand{\aghm}{\text{AGHM}}
+\providecommand{\polar}{\text{polar}}
+\providecommand{\QR}{\text{QR}}
+\providecommand{\Span}{\text{span}}
+\providecommand{\colspace}{\text{column space}}
+\providecommand{\gllie}{\mathfrak{gl}} 
+\providecommand{\ltrilie}{\mathfrak{l}}
+\providecommand{\solie}{\mathfrak{so}} 
+\providecommand{\slie}{\mathfrak{s}} 
+\providecommand{\spdlie}{\mathfrak{s}^{+}} 
+\providecommand{\glgroup}{\mathbf{GL}} 
+\providecommand{\ltrigroup}{\mathbb{L}} 
+\providecommand{\ogroup}{\mathbb{O}} 
+\providecommand{\sogroup}{\mathbb{SO}} 
+\providecommand{\sgroup}{\mathbb{S}} 
+\providecommand{\spdgroup}{\mathbb{S}^{+}} 
+\providecommand{\proj}{\pi} %%{\text{P}}
+\providecommand{\NPhard}{\text{NP-hard}}
+\providecommand{\Lmatrix}{\text{L-matrix}}
+\providecommand{\Mmatrix}{\text{M-matrix}}
+\providecommand{\Zmatrix}{\text{Z-matrix}}
+\providecommand{\sdd}{\text{s.d.d.}}
+\providecommand{\wdd}{\text{w.d.d.}}
+\providecommand{\wcdd}{\text{w.c.d.d.}}
+\providecommand{\substoc}{\text{substochastic}}
+\providecommand{\deg}{\text{deg}}
+\providecommand{\Cinf}{\ensuremath{C^{\infty}}}
+\providecommand{\Field}{\mathfrak}
+\providecommand{\set}[1]{\bigl\{#1\bigr\}}
+\providecommand{\sset}[1]{\biggl\{#1\biggr\}}
+\providecommand{\Cset}{\mathbb{C}}
+\providecommand{\Nset}{\mathbb{N}}
+\providecommand{\Rset}{\mathbb{R}}
+\providecommand{\Zset}{\mathbb{Z}}
+\providecommand{\Acal}{\mathcal{A}}
+\providecommand{\Bcal}{\mathcal{B}}
+\providecommand{\Fcal}{\mathcal{F}}
+\providecommand{\Gcal}{\mathcal{G}}
+\providecommand{\Hcal}{\mathcal{H}}
+\providecommand{\Mcal}{\mathcal{M}}
+\providecommand{\Ocal}{\mathcal{O}}
+\providecommand{\Pcal}{\mathcal{P}}
+\providecommand{\Qcal}{\mathcal{Q}}
+\providecommand{\Rcal}{\mathcal{R}}
+\providecommand{\Scal}{\mathcal{S}}
+\providecommand{\card}[1]{\mid\!{#1}\!\mid}
+\providecommand{\All}{\ensuremath{\text{~for all~}}}
+\providecommand{\abs}[1]{\lvert#1\rvert}
+\providecommand{\transconj}{\ensuremath{^{\ast}}}
+\providecommand{\half}{\ensuremath{\frac12}}
+\providecommand{\sqmat}{\ensuremath{^{\half}}}
+\providecommand{\sqinv}{\ensuremath{^{-\half}}}
+\providecommand{\inv}{\ensuremath{^{-1}}}
+\providecommand{\pinv}{\ensuremath{^{\dagger}}}
+\providecommand{\transp}{\ensuremath{^{t}}}
+\providecommand{\pinv}{\ensuremath{^{\dagger}}}
+\let\ifdprodangle=\iftrue
+\providecommand{\dprod}[2]{\ifdprodangle\bigl\langle\else\bigl(\fi{#1},{#2}\ifdprodangle\bigr\rangle\else\bigr)\fi}
+\providecommand{\Dprod}[2]{\ifdprodangle\biggl\langle\else\biggl(\fi{#1},{#2}\ifdprodangle\biggr\rangle\else\biggr)\fi}
+\providecommand{\norm}[1]{\parallel{#1}\parallel}
+\providecommand{\LDalpha}{\ensuremath{\text{LD~}\alpha}}
+\providecommand{\ie}{\text{i.e.}}
+\providecommand{\otherwise}{\text{otherwise}}
+\providecommand{\st}{\text{s.t.}}
+\providecommand{\gsvd}{\text{GSVD}}
+\providecommand{\svd}{\text{SVD}}
+\providecommand{\wlo}{\text{w.l.o.g.~}}
+\providecommand{\Wlo}{\text{W.l.o.g.~}}
+\providecommand{\wrt}{\text{w.r.t.~}}
+\providecommand{\Wrt}{\text{W.r.t.~}}
+\providecommand{\bfgs}{\text{BFGS}}
+\providecommand{\oeis}[1]{\ifpdf
+\href{https://oeis.org/#1}
+{\underline{#1}}
+\else\underline{#1}\fi}
+\providecommand{\tinybinom}[2]{\text{\tiny$\binom{#1}{#2}$}}
+\providecommand{\tinyfrac}[2]{\text{\tiny$\frac{#1}{#2}$}}
+
+\providecommand{\pushF}{\text{pushforward}}
+\providecommand{\pullB}{\text{pullback}}
+
+\providecommand{\titlerunninghead}[1]{\def\@oddhead{#1}}
+\providecommand{\authorrunninghead}[1]{\def\@evenhead{#1}}
+
+
+\newenvironment{AMS}{\noindent{\bf AMS}}{}
+
+\newenvironment{bsmallmatrix}
+  {\left[\begin{smallmatrix}}
+  {\end{smallmatrix}\right]}
+
+
+\makeatletter
+%%\def\@biblabel#1{[#1]}% reference list
+%%\bibpunct{[}{]}{,}{a}{}{;}% natbib reference in text
+\providecommand{\myspecialeqno}[1]{\ifpdf\hypertarget{#1_l}{\specialeqnum{(#1)}}\fi\label{(#1)}}
+\providecommand{\myeqno}[1]{\ifpdf\hypertarget{#1_l}{\eqno{(#1)}}\fi\label{(#1)}
+\def\c@equation{#1}}
+\makeatother
+\providecommand{\myspecialeqnoref}[1]{\ifpdf\hyperlink{#1_l}{\autoref{(#1)}}\else\autoref{(#1)}\fi}
+\providecommand{\myeqnoref}[1]{\ifpdf\hyperlink{#1_l}{(#1)}\else(#1)\ref{#1}\fi}
+\providecommand{\myequationref}[1]{\ifpdf\hyperlink{#1_l}{equation
+(#1)}\else{ equation }\ref{#1}\fi}
+
+%%%%%%%
+
+\let\ifdprodangle=\iftrue
+\providecommand{\dprodl}{}
+\providecommand{\dprodr}{}
+
+
+
+%%\newproof{pot}{Proof of Theorem \ref{thm2}}
+\providecommand{\assumptionname}{Assumption}
+\providecommand{\corollaryname}{Corollary}
+\providecommand{\definitionname}{Definition}
+\providecommand{\lemmaname}{Lemma}
+\providecommand{\remarkname}{Remark}
+\providecommand{\propositionname}{Proposition}
+\providecommand{\theoremname}{Theorem}
+\providecommand{\equationname}{Equation}
+\providecommand{\figname}{Figure}
+
+
+\providecommand{\hessian}{\text{Hess}}
+\providecommand{\purecplx}{\mathbf{i}}
+\providecommand{\spd}{\text{SPD}}
+\providecommand{\svd}{\text{SVD}}
+\providecommand{\afrak}{\frak{A}}
+\providecommand{\efrak}{\frak{E}}
+\providecommand{\gfrak}{\frak{G}}
+\providecommand{\hfrak}{\frak{H}}
+\providecommand{\rfrak}{\frak{R}}
+\renewcommand{\Re}{\mathcal{\text{Re}}}
+\renewcommand{\Im}{\mathcal{\text{Im}}}
+\providecommand{\Vecd}{\ensuremath{\text{vecdiag}}}
+\providecommand{\Veck}{\ensuremath{\text{veck}}}
+\providecommand{\Vect}{\ensuremath{\text{vec}}}
+\providecommand{\keywords}[1]{{\bf Keywords}\\#1}
+\providecommand{\ams}[1]{{\bf AMS}\\#1}
+\numberwithin{equation}{section}
+
+\DeclareGraphicsExtensions{.tiff,.pdf,.pdftex,.ps,.pstex} 
+\setcounter{MaxMatrixCols}{16}
+\begin{document}
+\title{Principal Component Analysis in Riemannian clustering of
+  definite positive matrices: issues in geometric mean computation}
+
+% {INRIA, CENTRE DE RECHERCHE DE PARIS,
+% 2 rue Simone Iff, CS 42112, 75589 Paris Cedex 12, France
+% (inria@dominique.fortin.io)
+% }}
+\setcounter{MaxMatrixCols}{22}
+\pagestyle{myheadings}
+%%\markboth{D. Fortin}{Gmean Orthogonal}
+
+\maketitle
+% \tableofcontents
+% \listoffigures
+\begin{abstract}
+This article aims at carrying Principal Component Analysis (PCA) from
+$\Rset^n$
+to the space of second order moments like similarity or covariance
+matrices
+and more generally Symmetric Positive Definite (SPD) matrices.
+Since PCA requires computing the Riemannian mean in Stiefel, SPD and Cholesky
+manifolds depending on the confidence interval chosen, the manifold properties
+are reviewed and a conjugate gradient specialization is given for each
+one.
+In the course of preliminary computational experiments of K-means
+clustering of matrices in either manifold, severe issues have been
+raised; conterexamples are given to illustrate the obstructions
+to a completed clustering.
+\end{abstract}
+\begin{keywords}
+Stiefel manifold, Cholesky manifold, Riemannian geometric mean, conjugate gradient,
+clustering, K-means.
+\end{keywords}
+
+\begin{AMS}
+  % 58A05   	%Differentiable manifolds, foundations
+  % 15B48, % Positive matrices and their generalizations; cones of matrices  15B48,
+%  65F35, %%Matrix norms, conditioning, scaling
+ 62H30   	%Classification and discrimination; cluster analysis (statistical aspects) [See also 68T10, 91C20]; mixture models
+%%  91C20; % Clustering   
+% 		53B20   	%Local Riemannian geometry
+		53B21   	%Methods of local Riemannian geometry
+ 		53B50   	%Applications of local differential geometry to the sciences
+\end{AMS}
+%%scalebox{10.}{\includegraphics{apple.png}}
+\section{Introduction}\hylabel{sec:introduction}
+The article aims at carrying principal component analysis ($\pca$) in
+$\Rset^n$ to the space
+of second order moments like similarity, covariance,
+correlation, etc... matrices among objects based on observations of variables.
+The spread of applications for symmetric definite positive matrices ($\spd$) is
+largely beyond this restrictive view so that enumerating a few would
+be misleading. If similarities are mostly diagonally dominant (hence
+\spd),
+covariance matrices are positive semi-definite only; they may be made $\spd$
+under a tiny diagonal perturbation to avoid 0
+eigenvalues.
+Therefore, the article is mainly dedicated to the whole $\spd$ class.
+On the other hand, $\pca$ considers a confidence interval to discard small
+{\em spectral} characteristic that do not influence the main behavior
+of the objects statistics.
+Both arguments suggest to ask whether the diagram in
+\hyautoref{fig:spdstiefel} commutes in a loose sense, i.e. the results
+under a certain confidence interval $0<\tau\leq 1$ are close enough to
+those on the original $\spd$ matrices. Conversely, the study of true
+$\spd$ matrices (vision, imaging... ) under a confidence interval reduces
+the noise in objects dealt with.
+
+The analysis undertaken is based
+on a certain
+{\em mean} $\mu$ \wrt the appropriate manifold.
+Since the eigenvalues are all positive, their geometric mean fulfill
+the arithmetic-geometric-harmonic mean inequality ($\aghm$) in $\Rset^n$.
+Recent decades have been
+dedicated to the challenging task of computing a geometric mean under
+some Riemannian manifold and it still remains an active subject
+of research both at the theoretical level and the numerical algorithms.
+
+\begin{figure}
+\caption{$\pca$ of $\spd$ matrices under confidence interval $\tau$}\hylabel{fig:spdstiefel}
+\begin{align*}
+\begin{CD}
+  \spdlie(n):\set{ P_l} @>\mu>\text{mean}> P@= P\\%%@>\iota>\text{identity}> P \\
+  @V\lambda VV  @A{\lambda_\tau\inv}A?A @V\lambda VV\\
+  (\Rset^n,\stiefel(n,p)):\set{ (\Lambda_l,Ql)}
+  @>\mu_\tau>\text{mean}> (\Lambda_\tau,Q_\tau)@<\mu_\tau\inv<?<(\Lambda, Q)
+ \end{CD}
+\end{align*}
+\end{figure}
+
+The article collects
+in a first part, the results known about the manifolds involved, in a
+repeatedly scheme: ech section presents manifold properties along the
+same fashion so that the readser could easily skip those he is
+familiar with. For its intimate
+relationships with Orthogonal group, \hyautoref{sec:grassmann} recalls
+main results about the Graßmann manifold $\grassmann(n,k)$; at the heart
+of this study, Stiefel $\stiefel(n,p)$ and $\spd$ manifolds
+$\spdlie(n)$ are reminded respectively in 
+\hyautoref{sec:stiefel} and \hyautoref{sec:sdp} with the most
+recent results for the former. Finally, the bi-invariance
+diffeomorphism between $\spd$ and Cholesky decomposition manifolds is
+detailed in \hyautoref{sec:llt}; it summarizes the most recent
+advances to address the inherent expression swell in numerical
+calculations in the $\spd$ manifold.
+
+When no
+theoretical understanding is available for answering whether the diagram
+commutes under the $\pca$ framework,
+numerical experiments are the only basis for comparison; therefore 
+the second part  is dedicated in \hyautoref{sec:opca} to minimizing the weighted Riemannian
+distance between a set $\set{P_l}_{l=1}^{80}$ of  $40\times 40$ $\spd$
+matrices and their geometric mean under above manifolds:
+in $\stiefel(n,p)$  associated to a confidence interval $\tau$, we
+address the retrieval of quasi-geodesic between two points on the manifold;
+in Cholesky case $\ltrilie^+(n)$,  the conjugate gradient is compared against
+the log determinant
+$\alpha$-divergence geometric mean in $\spdlie(n)$ which has been
+proved quite effective.
+Concluding remarks emphasize the main issues to reach a successful
+$\pca$ of higher order moments clustering.
+
+
+
+
+\section{Notations}\hylabel{sec:notations}
+Matrices (resp. vectors) are denoted by upper (resp. lower) case
+letters, with special care for units, $I$ for identity matrix,
+$\allones$ for all ones vector, $e_i$ for the $i$-th unit basis vector
+($\allones=\sum_i e_i$), $E=\allones\allones\transp$ for
+all ones matrix etc. Inner product of vectors $\dprod{a}{b}$ extends to
+matrices in the usual way  $\dprod{A}{B}=\dprod{\Vect(A)}{\Vect(B)}$
+where the $\Vect(.)$ operator stacks the columns of a matrix.
+The distance between two points is subscripted by the space the points
+belongs to,
+e.g. $d^2_{\euclid}(A,B)=\norm{A-B}_F^2=\dprod{A-B}{A-B}_{\euclid}$
+for the Fr\H{o}benius norm,
+and so is the inner product to avoid any confusion.
+The spectral radius of a square matrix $A$ is
+denoted $\rho(A)$ and eigenvalues are assumed sorted non increasingly
+$\lambda_1(A)\geq\lambda_2(A)\geq\ldots\geq\lambda_n(A)$.
+By a little abuse of notations and for ease of reading we write
+ordinary differentiation as partial, e.g. $\Diff{z^\alpha}{s}$ instead
+of $\frac{\extder z^\alpha}{\extder s}$.
+We use $\leq$ for scalar ordering ( entrywise for vectors and matrices)
+and $\preceq$ for L\H{o}wner partial ordering between square matrices
+($A\preceq B$ means $B-A$ is positive semi-definite). The orthonormal
+complement of a space generated by $S$ is denoted $S_\perp$.
+The usual operators: 
+symmetrization, equivalently even part $\frac{A+A\transp}2$ (resp. skew
+symmetrization, odd-part $\frac{A-A\transp}2$) are noted by $\symm$ (resp. $\odd$),
+commutator (resp. anticommutator) by brackets (resp. braces) as
+$\commutator{A}{B}=AB-BA$ (resp. $\anticommutator{A}{B}=AB+BA$). The
+adjoint operator is $\adjoint_A(.)=\commutator{A}{.}$ and its power
+$(\adjoint_A)^n=\underbrace{\commutator{A}{\commutator{A}{\commutator{A}{\ldots}}}}_n$
+
+Idempotence of both $\symm(.)$ and $\odd(.)$ oftenly simplifies
+calculations; similarly, the well-known Kronecker product properties
+ $\Vect(UVW)=(W\transp\kron U)\Vect(V)$  and $(R\kron S)(U\kron
+ V)=(RU\kron SV)$ for well formed product sizes, allow reordering
+ factors for further calculation (as much as $\trace(U)=
+ \dprod{I}{U}_{\euclid}$ invariance under circular shift allows
+ reordering factors too).
+
+The following sets of matrices deserve a concise notation highlighting
+their structure:
+%%\begin{center}
+\begin{tabular}{l|l}
+  general in $\Rset^{n\times p}$& $\gllie(n,p)$ \\
+  symmetric in $\Rset^{n\times n}$&$\slie(n)$\\
+  skew symmetric in $\Rset^{n\times n}$&$\solie(n)$\\
+  symmetric definite positive in $\Rset^{n\times n}$&$\spdlie(n)$\\
+  lower triangular in $\Rset^{n\times p}$&$\ltrilie(n,p)$\\
+  invertible lower triangular in $\Rset^{n\times n}$&$\ltrilie^{+}(n)$
+\end{tabular}
+%%\end{center}
+
+with their important restrictions to deal with Graßmann and Stiefel manifolds: %%\begin{center}
+\begin{align*}
+\gllie_P(n) :=& \set {X\in \gllie_P(n)\lvert X=\anticommutator{X}{P}}\\
+  \slie_P(n) :=& \slie(n)\cap  \gllie_P(n)\\
+  \solie_P(n):=&\solie(n)\cap \gllie_P(n)
+\end{align*}
+where, for sake of conciseness, the square case cancels the second size.
+
+The symmetric cases suggest to reduce $\Vect$ operator to significant
+entries only by stacking 
+diagonals rather than columns which we define $\Vecd$ as in
+\cite{DBLP:journals/jmiv/MoakherZ11} so that there exist a $\set{0,1}$
+matrix $D$ and permutation matrix $P$ such that in skew symmetric case
+\begin{align*}
+  D_{\odd}\transp D_{\odd}=&2I_{\frac{n(n-1)}2}\\
+  \Vect(X)=&D_{\odd}\Vecd(X)\\
+  \Vect(\odd(X))=&\frac12(I-P_{\odd})\Vect(X)\\
+  \Vecd(X)=&\frac12 D_{\odd}\transp\Vect(X)
+\end{align*}
+and similarly with  $D_{\symm}\transp D_{\symm}=2I_{\frac{n(n+1)}2}$
+and $P_{\symm}$ for symmetric case; notice that, in \cite{sato2014riemannian},
+the $\Veck$ operator stacks columns below the diagonal and leads to a
+different ordering of entries but equivalent transformation formulas. 
+
+For ease of notation, $\diag(.)$, $\ltri(.)$ and $\utri(.)$ operators on a matrix
+select respectively its main diagonal, strict lower triangular and
+strict uppert triangular part.
+
+\section{Graßmann manifold}\hylabel{sec:grassmann}
+The Graßmann manifold, $\grassmann(n,k)$, consists in $n \times n$
+matrices $G$ that span $k$-dimensional subspaces of $\Rset^n$;
+it occurs as a quotient in orthogonal group
+$\ogroup(n)/(\ogroup(k)\times\ogroup(n-k))$ and has the representation \cite{BATZIES201583} $\grassmann(n,k)=\set{G\in\slie(n)\lvert G^2=G, \rank(G)=k}$
+The parameterization of  tangent space, $T_G\grassmann(n,k)$ 
+at $G\in\grassmann(n,k)$ directly follows, with various equivalent parametrizations
+%($\Delta=\Delta P+P\Delta$ and $\Delta=\Delta\transp$)
+\begin{align*}
+  T_G\grassmann(n,k)=&\slie_G(n)\subset\slie(n)\\
+  =&\set{-\commutator{G}{M}\lvert M\in\solie_G(n)}\\
+  =&\set{\commutator{G}{\commutator{G}{S}\lvert S\in\slie(n)}}
+\end{align*}
+whose canonical metric coincides with eulidean's 
+\begin{align*}
+  \dprod{\commutator{M_1}{G}}{\commutator{M_2}{G}}_{T_G\grassmann(n,k)}=\dprod{M_1}{M_2}_{\euclid}=-\trace(M_1M_2)
+\end{align*}
+since $M_i$ is skew-symmetric for $i=1,2$.
+The last two parametrizations follow by taking the
+commutator for any $M\in\gllie(M)$, $\commutator{G}{M}=G\commutator{G}{M}+\commutator{G}{M}G\in\gllie_G(n)$.
+Notice the minus sign in first parametrization is chosen for
+geodesic solutions in Graßmann and Stiefel (in \hyautoref{sec:stiefel})
+manifolds resemble  ($\exp(t\solie_X(.))...\exp(.)$).
+\begin{align*}
+\proj_{T_G\grassmann(n,k)}(X)=&\commutator{G}{\commutator{G}{\commutator{G}{\odd(X)}}}\in\slie_G(n)\\
+\proj_{N_G\grassmann(n,k)}(X)=&X-\proj_{T_G\grassmann(n,k)}(X)
+\end{align*}
+since the direct sum decomposition $\gllie(n)=\slie(n)\oplus\solie(n)$
+guarantees orthogonality and $\commutator{G}{\odd(X)})=2\symm(G\odd(X))\in\slie(n)$.
+
+Therefore, we get normal space at $G$ and geodesic equation
+\begin{align*}
+&N_G\grassmann(n,k)=\set{X-\commutator{G}{\commutator{G}{X}}\lvert X\in\slie(n)}\\
+&  \commutator{\gamma}{\commutator{\gamma}{\ddot\gamma}}=0
+\end{align*}
+
+Using Jacobi's identity  and property
+$\commutator{G}{\commutator{G}{M}}=M$ for $M\in\gllie_G(n)$ , the
+geodesic equation reads
+\begin{align*}
+\ddot\gamma-\commutator{\dot\gamma}{\commutator{\dot\gamma}{\gamma}}=0
+\end{align*}
+ with solution
+\begin{align*}
+\begin{cases}
+  Y(t)=\exp(t\Delta)G\exp(-t\Delta)\\
+  Y(0)=G,\quad \dot Y(0)=\commutator{\Delta}{G}
+\end{cases}
+\end{align*}
+Notice that if $Y(t)=\exp(t\Delta)G\exp(-t\Delta)$ is a geodesic in
+$\grassmann(n,k)$ then $\Delta\in\odd_Y(n)$ so that velocity solution is
+$\Delta(t)=\exp(t\Delta)\commutator{\Delta}{G}\exp(-t\Delta)$.
+
+
+Moreover, given two points, $G_1$, $G_2\in\grassmann(n,k)$ then if
+$\Delta=\half\log((I-2G_2)(I-2G_1))$ a geodesic from $G_1$ to  $G_2$ is
+\begin{align*}
+  Y(t)=\exp(t\Delta)G_1\exp(-t\Delta)\\
+  Y(0)=G_1,\quad \dot Y(0)=\commutator{\Delta}{G_1}
+\end{align*}
+If $(I-2G_2)(I-2G_1)$ has no negative eigenvalue (on the line $\Rset_{-}$) then $\log$ is a
+  principal logarithm and the geodesic is unique from $G_1$ 
+  to $G_2$.
+The length along a geodesic $\gamma(t)$ is
+$\int_0^1\dprod{\dot\gamma}{\dot\gamma}^{\half}_{T_{\gamma}\grassmann(n,k)}
+dt$, thus the distance between $G_1$, $G_2$ depends on
+$\dprod{\commutator{\Delta}{G_1}}{\commutator{\Delta}{G_1}}_{T_{G_1}\grassmann(n,k)}$ whence
+\begin{align*}
+d_{\grassmann}(G_1,G_2)=\tinyfrac12\norm{\log((I-2G_2)(I-2G_1))}_F
+ \end{align*}
+ 
+\section{Stiefel manifold}\hylabel{sec:stiefel}
+The Stiefel manifold, $\stiefel(n,p)$, consists in $n \times p$
+($p\leq n)$ matrices $S$, whose columns
+are orthonormal, $S\transp S=I_p$ (therefore $S$ is full rank). The tangent space, $T_S\stiefel(n,p)$
+at $S\in\stiefel(n,p)$ is parameterized in different ways:
+\begin{align*}
+T_S\stiefel(n,p)=&\set{\Delta\in\gllie(n,p)\lvert \Delta\transp  S+S\transp \Delta=0}\\
+  =&\set{S\Omega+S_\perp B\lvert \Omega\in\solie(p),\quad B\in\gllie(n-p,p)}\\ %%\Rset^{ (n-p) \times p}}\\
+  =&\set{S\Omega+(I-SS\transp) C\lvert \Omega\in\solie(p),\quad C\in\gllie(n,p)}\\ %%\Rset^{ (n-p) \times p}}\\
+  =&\set{S\Omega+\Xi S\lvert \Omega\in\solie(p),\quad \Xi\in\solie_{SS\transp}(n)}
+\end{align*}
+whose dimension is 
+$\dim(\solie(p))+\dim(\gllie(n-p,p)) %\Rset^{ (n-p)
+% \times  p})
+=\half{p(p-1)}+(n-p)p$ from the orthonormal complement parametrization.
+Using Kronecker product property, the third
+\cite{doi:10.1137/S0895479895290954} and fourth parametrization
+\cite{Leite18},
+are related through
+\begin{align*}
+  \Vect((I_n-SS\transp) C I_p)=&\Vect(\Xi S)=(I_p\kron(I_n-SS\transp))\Vect(C)\\
+  \Vect(C)=&(I_p\kron(I_n-SS\transp))\inv \Vect(\Xi S)\\
+  \Vect((I_n-SS\transp) C)=&\Vect(I_n\Xi S)=(S\transp\kron I_n)\Vect(\Xi)\\
+  \Vecd(\Xi)=&\frac12 D_{\odd}\transp(S\transp\kron I_n)\pinv\Vect((I_n-SS\transp) C)
+\end{align*}
+using Moore-Penrose pseudo-inverse of $pn\times n^2$
+matrix $S\transp\kron I_n$. The first parametrization yields the
+fourth through \cite{Leite18}
+\begin{align*}
+\Omega=S\transp\Delta,\quad \Xi=\Delta S\transp-S\Delta\transp+2
+  S\Delta\transp S S\transp
+\end{align*}
+
+The orthogonal projection $\proj_{T_S}$ %%at $S\in\stiefel(n,p)$
+to $T_S\stiefel(n,p)$ comes after the third parametrization:
+\begin{align*}
+  \proj_{T_S}(X)=S\odd(S\transp X)+(I-SS\transp)X=X-S\symm(S\transp X), \quad X\in\gllie(n,p) %\Rset^{n\times p}
+\end{align*}
+since
+\begin{align*}
+\proj_{T_S}(X)\transp S+S\transp\proj_{T_S}(X)=&X\transp S-\symm(S\transp
+                                         X)S\transp S+S\transp X-S\transp S\symm(S\transp X)\\
+  =&(S\transp X+X\transp S)-2\symm(S\transp X)=0
+\end{align*}
+and then $\proj_{T_S}^2(X)=\proj_{T_S}(X)-S\symm(S\transp X)+S\symm(S\transp
+S\symm(S\transp X))=\proj_{T_S}(X)$ as expected.
+The orthogonal projection $\proj_{N_S}(X)=S\symm(S\transp X)$ to the normal space,
+$N_S\stiefel(n,p)$ at $S\in\stiefel(n,p)$ follows from
+$\proj_{T_S}(X)$ since $\dprod{\proj_{T_S}(X)}{\proj_{N_S}(X)}_{\euclid}=0$ as
+it can be easily checked,namely $\dprod{\symm(S\transp X)}{\odd(S\transp
+  X)}_{\euclid}+\dprod{\symm(S\transp X)}{S\transp((I-SS\transp)X}_{\euclid}=0$.
+
+Due to $\Omega\in\solie(p)$ the canonical metric in $T_S\stiefel(n,p)$ is 
+\begin{align*}
+\dprod{\Delta_1}{\Delta_2}_{T_S\stiefel(n,p)}=\dprod{\Delta_1}{(I-\tinyfrac12
+  SS\transp)\Delta_2}_{\euclid} 
+\end{align*}
+as described in \citep{doi:10.1137/S0895479895290954} in a very didactical way.
+The length along a geodesic is
+$\int_0^1\dprod{\dot\gamma}{\dot\gamma}^{\half}_{T_S\stiefel(n,p)} dt$,
+so that the calculus of its variations leads to the geodesic equation:
+\begin{align*}
+\ddot \gamma+\dot \gamma \dot \gamma\transp
+  \gamma+\gamma((\gamma\transp\dot \gamma)^2+\dot \gamma\transp  \dot
+  \gamma)=0\\
+ \Gamma(\dot \gamma,\dot \gamma)=\dot \gamma \dot \gamma\transp
+  \gamma+\gamma((\gamma\transp\dot \gamma)^2+\dot \gamma\transp  \dot
+  \gamma)
+\end{align*}
+with canonical Christoffel function $\Gamma$. After polarization,
+i.e. $4\Gamma(\Delta_1,\Delta_2)=\Gamma(\Delta_1+\Delta_2,\Delta_1+\Delta_2)-\Gamma(\Delta_1-\Delta_2,\Delta_1-\Delta_2)$, we
+get (using $\Delta\transp Y+Y\transp\Delta=0$)
+\begin{align*}
+ \Gamma(\Delta_1,\Delta_2)=&\symm(\Delta_1\Delta_2\transp)S+S\symm(\Delta_1\transp\Delta_2)+\frac12S(S\transp\Delta_1S\transp\Delta_2+S\transp\Delta_2S\transp\Delta_1)\\
+=&\symm(\Delta_1\Delta_2\transp)S+S\symm(\Delta_1\transp(I-SS\transp)\Delta_2)
+\end{align*}
+and the velocity system of equations along geodesic at $S=Y(0)$
+\begin{align*}
+  &\begin{cases}
+    \dot\delta+\Gamma(\dot \gamma,\delta)=&0\\
+    \ddot \gamma+\Gamma(\dot \gamma,\dot \gamma)=&0
+\end{cases}
+\end{align*}
+Under the fourth parametrization, $\delta=S\omega+\xi S$, we have
+\begin{property}[\cite{Leite18}]\hylabel{prop:fourth}
+\begin{align*}
+\begin{cases}
+  S\transp\xi S=0\\
+  SS\transp\xi^2 S=\xi^2 SS\transp S=\xi^2 S\\
+  S\transp\delta=\omega\\
+  (I-SS\transp)\delta=\xi S
+\end{cases}
+\end{align*}
+\end{property}
+such that the solution to geodesic equation takes the
+concise form
+\begin{align*}
+\begin{cases}
+  Y(t)=\exp(t\Xi)S\exp(t\Omega)\in\stiefel(n,p)\\
+  Y(0)=S\in\stiefel(n,p),\quad \dot Y(0)=S\Omega+\Xi S\in T_S\stiefel(n,p)
+\end{cases}
+\end{align*}
+since $\exp$ commutes with its argument.
+As for the velocity equation, using skew-smmetry of $\omega\in\solie(p)$
+and $\xi\in\solie_{SS\transp}(n)\subset\solie(n)$, we get
+\begin{align*}
+&  S\dot\omega+\dot\xi S
+  -\symm(\dot\gamma\omega  S\transp)S
+  -\symm(\dot\gamma S\transp\xi)S
+  +S\symm(\dot\gamma\xi S)=0\\
+&\begin{cases}
+  S\dot\omega-\symm(\dot\gamma\omega  S\transp)S=0\\
+  \dot\xi S-\symm(\dot\gamma S\transp\xi)S+S\symm(\dot\gamma\xi S)=0
+\end{cases}
+\end{align*}
+equivalently, since $S\transp\symm(\dot\gamma S\transp\xi)S=
+\frac12 S\transp\dot\gamma S\transp\xi S-\frac12 S\transp\xi
+S\dot\gamma\transp S=0$,
+\begin{align*}
+&\begin{cases}
+\dot\omega+\symm(\omega\dot\gamma\transp S)=0\\
+S\transp \dot\xi S+\symm(\dot\gamma\xi S)=0
+\end{cases}\tag{velocities}\hylabel{eq:velocities}\\
+&\begin{cases}
+\Vect(\dot\omega)=-\tinyfrac12\biggl((S\transp\dot\gamma\kron I_p)+(I_p\kron(S\transp\dot\gamma)T_p\biggr)\Vect(\omega)\\
+\Vect(\dot\xi)=-\tinyfrac12(S\transp\kron S\transp)\pinv\biggl((S\transp\kron\dot\gamma)+(\dot\gamma\kron
+S\transp)T_n\biggr)\Vect(\xi)
+\end{cases}
+\end{align*}
+where $T_p$ and $T_n$ are permutation matrices for transposing
+$\omega\in\solie(p)$ and $\xi\in\solie_{SS^t}(n)$.
+Since $\dot\gamma$ depends on $t$, we have no analytical form for the
+velocity $\delta(t)=S\omega(t)+\xi(t)S$.
+Notice that $\dot\xi\transp=\dot\xi$ since $S\transp \dot\xi S$ is symmetric.
+
+As a consequence, given two points $Y_1$, $Y_2\in\stiefel(n,p)$, there may be no
+geodesic between them; to circumvent this difficulty,  quasi-geodesics
+have been  introduced 
+\begin{theorem}[\cite{Leite18}]\hylabel{thm:quasigeodesic}
+  Let $S_1, S_2\in\stiefel(n,p)$, then if
+  $\Xi=\half\log((I-2S_2S_2\transp)(I-2S_1S_1\transp))$
+  and $\Omega=\log(S_1\transp \exp(-\Xi)S_2)$
+  the quasi-geodesic $\beta(t)=\exp(t\Xi)S_1\exp(t\Omega)$ passing through
+  $\beta(0)=S_1$ and $\beta(1)=S_2$ has the following properties
+  \begin{align*}
+    \dprod{\dot \beta(t)}{\dot\beta(t)}_{T_Y\stiefel(n,p)}
+    =&-\trace(\tinyfrac12\Omega^2+S_1\transp\Xi^2S_1)=\text{constant}\\
+    \covder_t\dot \beta=\ddot\beta+\Gamma(\dot\beta,\dot\beta)=&\Xi\beta(t)\Omega\\
+    \dprod{\covder_t\dot \beta}{\covder_t\dot \beta}_{T_Y\stiefel(n,p)}=&\trace(\Omega^2S_1\transp\Xi^2S_1)=\text{constant}
+\end{align*}
+\end{theorem}
+by recoursing to the geodesic in the ancillary Graßmann manifold
+in \hyautoref{sec:grassmann} since $S_1S_1\transp$ and $S_2S_2\transp$
+belong to $\grassmann(n,p)$.
+Notice that the covariant derivative $\covder_t\dot \beta$ is no longer
+zero with Christoffel function $ \Gamma(\dot \beta,\dot \beta)=\dot \beta \dot \beta\transp
+  \beta+\beta((\beta\transp\dot \beta)^2+\dot \beta\transp  \dot
+  \beta)$.
+In Graßmann manifold, thanks to the minus sign in
+parametrization as noticed above,  geodesic equation reads $\exp(\Xi)S_1S_1\transp\exp(-\Xi)$,
+therefore
+\begin{align*}
+  \beta(1)=&\exp(\Xi)S_1\exp(\Omega)=\exp(\Xi)S_1(S_1\transp \exp(-\Xi)
+  S_2)\\
+  =&(\exp(\Xi)S_1S_1\transp\exp(-\Xi))S_2=S_2S_2\transp S_2\\
+  =&S_2
+\end{align*}
+as expected, yet not apparent in quasi-geodesic $\beta(t)$.
+
+Despite the lack of analytical velocity in $\stiefel(n,p)$ the
+constant speed in quasi-geodesic approximates the distance between two
+points by
+\begin{align*}
+d_{\stiefel(n,p)}(S_1,S_2)\approx\sqrt{-\trace(\tinyfrac12\Omega^2+S_1\transp\Xi^2S_1)}
+\end{align*}
+
+
+
+\subsection{Gradient and Hessian}\hylabel{sec:stgradhess}
+Let $F(Y)$ be a function to optimize in $\stiefel(n,p)$, we consider
+the manifold as embedded in $\Rset^{n\times p}$ and $\bar F$
+as its extension to the Euclidean space; then, for $\Delta\in T_Y\stiefel(n,p)$ \citep{10.1007/978-3-642-40020-9_39}
+\begin{align*}
+  \grad F(S)=&\proj_{T_S}(\grad \bar F(S))=\grad \bar F(S)-S\symm(S^t\grad
+  \bar F(S))\\
+  \extder(\grad  F(S))[\Delta]
+  =&
+     \extder(\grad \bar F(S))[\Delta]
+     -S\symm(S\transp\extder(\grad\bar  F(S)[\Delta])
+ \\ &\quad
+     -\Delta\symm(S\transp\grad\bar F(S))
+     -S\symm(\Delta\transp\grad\bar F(S)\\
+  =&\proj_{T_S}(\extder(\grad \bar F(S))[\Delta])
+      -\Delta\symm(S\transp\grad\bar F(S))
+     -S\symm(\Delta\transp\grad\bar F(S)\\
+\end{align*}
+\begin{align*}
+  \hess F(S)[\Delta]
+  =&\proj_{T_S}(\extder(\grad  F(S))[\Delta])\\
+  =&\proj_{T_S}^2(\extder(\grad \bar F(S))[\Delta])
+     -\proj_{T_S}(\Delta\symm(S\transp\grad\bar F(S)))
+     -\proj_{T_S}(S\symm(\Delta\transp\grad\bar F(S)))\\
+  =&\proj_{T_S}(\extder(\grad \bar F(S))[\Delta])
+     -\Delta\symm(S\transp\grad\bar F(S))
+     +S\symm(S\transp\Delta\symm(S\transp\grad\bar F(S)))
+\end{align*}
+where we use linearity and idempotence of the operators
+appropriately, in particular
+\begin{align*}
+  \proj_{T_S}(S\symm(\Delta\transp\grad\bar F(S)))
+  =S\symm(\Delta\transp\grad\bar F(S))
+     -S\symm(S\transp S\symm(\Delta\transp\grad\bar F(S)))=0
+\end{align*}
+Notice that, from first  parametrization, $S\transp\Delta\in\solie(p)$ and does not necessarily commute
+with $\symm(S\transp\grad\bar F(S))$, so that all three terms in
+hessian are needed.
+\subsection{Weighted Euclidean Mean}\hylabel{sec:steuclid}
+For weighted Euclidean mean we consider a set $\set{S_l}_{l=1}^N$ of
+matrices in $\stiefel(n,p)$ and the minimization problem
+$F(S)=\half\sum_l w_l d^2_{\euclid}(S,S_l)$ subject to $S\in\stiefel(n,p)$
+where $w$ is a convex combination ($\sum_{l=1}^N w_l=1$ and $w_l\geq
+0$) of $S_l$ matrices whose centroid is $\bar S=\sum_l w_l S_l$.
+\begin{align*}
+  \grad \bar F(S)=&\sum_l w_l(S-S_l)=S-\bar S\\
+  \extder(\grad \bar F(S))[\Delta]=&\Delta
+  \\
+  \grad  F(S)
+  =&S-\bar S-S\symm(S\transp(S-\bar S))
+  \\
+  =&S\symm(S\transp\bar S)-\bar S
+\\
+  =&-S\odd(S\transp\bar S)-(I-SS\transp)\bar S \tag{gradient}\hylabel{eq:grad}
+\end{align*}
+\begin{align*}
+  \hess F(S)[\Delta]
+  =&\proj_{T_S}(\Delta\symm(S\transp \bar S)
+     +S\symm(\Delta\transp\bar S))
+  \\
+  =&\Delta\symm(S\transp\bar S)-S\symm(S\transp\Delta\symm(S\transp\bar S))
+     +S\symm(\Delta\transp\bar S)-S\symm(S\transp S\symm\Delta\transp\bar S))
+  \\
+  =&S\odd(S\transp\Delta\symm(S\transp\bar S))
+     +(I-SS\transp)\Delta\symm(S\transp\bar S)\tag{hessian}\hylabel{eq:hess}
+%%  \\
+%%     =&S\Omega_H+(I-SS\transp) C_H
+\end{align*}
+
+
+Using the third parametrization for $\Delta\in T_{S}\stiefel(n,p)$ as
+in \cite{sato2014riemannian}, we get
+$S\transp\Delta=\Omega$ and $(I-SS\transp)\Delta=(I-SS\transp)C$; therefore,
+the Newton-Kantorovich's equation $ \hess F(S)[\Delta]=-\grad F(S)$,
+yields the system of equations
+\begin{align*}
+\odd(\Omega\symm(S\transp\bar S))=&\odd(S\transp\bar S)\\
+C\symm(S\transp\bar S)=&\bar S
+\end{align*}
+whose solution in $\Omega$ and $C$ follows from mere identities in
+Kronecker and $\Vect$ operators, in particular
+$(\symm(S\transp\bar S)\kron I_p)\Vect(\Omega)=\Vect(S\transp\bar S)$
+
+\begin{align*}
+  \Vecd(\Omega)=&\frac12 D_{\odd}\transp
+                  (\symm(S\transp\bar S)\kron I_p)\inv \Vect(S\transp\bar S)\\
+  C=&\bar S\symm(S\transp\bar S)\inv\\
+\end{align*}
+for third parametrization; fourth parametrization solution follows as:
+\begin{align*}
+  \Vecd(\Omega)=&\frac12 D_{\odd}\transp
+                  (\symm(S\transp\bar S)\kron I_p)\inv
+                  \Vect(S\transp\bar S)
+  \\
+\Vecd(\Xi)=&\frac12 D_{\odd}\transp(S\transp\kron I_n)\pinv\Vect((I_n-SS\transp)\bar S\symm(S\transp\bar S)\inv)
+\end{align*}
+
+In order to minimize the least square problem, a conjugate gradient
+iteration starting from $S_k$, $\Delta_k$, $\grad F(S_k)$,  $\hess
+F(S_k)[\Delta_k]$ amounts to the pseudo-code:
+
+\begin{algorithm}[H]
+  \caption{conjugate gradient Euclidean mean iteration in $\stiefel(n,p)$}
+    %% $(S_k, \Delta_k, \grad F(S_k),  \hess F(S_k)[\Delta_k])$
+    \hylabel{algo:conjgradstiefeleuclid}
+\textbf{Stiefel-Euclidean-mean-iteration}
+$(S_k, \Delta_k, \grad F(S_k),  \hess F(S_k)[\Delta_k])$\\
+$\Omega_k=S_k\transp\Delta_k$,
+$\Xi_k=2(\odd(\Delta_kS_k\transp)+S_k\Delta_k\transp S_kS_k\transp)$\;
+geodesic search $t_{\min}=\arg\min F(\exp(t\Xi_k)S_k\exp(t\Omega_k)$\;
+$S_{k+1}=\exp(t_{\min}\Xi_k)S_k\exp(t_{\min}\Omega_k)$ \;
+parallel transport $\Delta_1=\pi_{T_{S_{k+1}}}(\Delta_k)$
+/* approximate velocity solution $\Delta_k(t_{\min})$ */ \;
+Newton-Kantorovich $\Delta_2=S_{k+1}\Omega_2+\Xi_2S_{k+1}$ \;
+convex combination $\Delta_{k+1}=\alpha_k\Delta_1+(1-\alpha_k)\Delta_2$
+/* Fletcher-Reeves */ \;
+\Return(${S_{k+1}, \Delta_{k+1}, \grad F(S_{k+1}),  \hess F(S_{k+1})[\Delta_{k+1}]}$)
+\end{algorithm}
+
+Starting at $S_0$, say the polar factor of the weighted average $\bar
+S$, and $\Delta_0$, the solution to Newton-Kantorovich's equation at $S_0$
+the conjugate gradient algorithm loops through
+\hyautoref{algo:conjgradstiefeleuclid} until convergence.
+Notice that $\hess F(S_0)=-\grad F(S_0)$ depends on $S_0$ only.% (\hyref{eq:grad}).
+Unlike in flat space (search along a line), the combination among both velocities
+$\Delta_1$, $\Delta_2$ matters so that a convex combination is
+required to either change geodesic $\alpha_k=0$ or take care of the
+previous geodesic $\alpha_k<1$; convergence is fulfilled whenever
+$\alpha_k=1$ since we assume the geodesic search attained its minimum
+at $t_{\min}$.
+In Fletcher-Reeves spirit, the ratio of velocities reflects the
+decrease of the gradient squared norm between $S_k$ and $S_{k+1}$
+\begin{align*}
+\alpha_k=&\frac{g_{k+1}}{g_k+g_{k+1}}\\
+  g_k=&\dprod{\grad F(S_k)}{\grad F(S_k)}_{T_{S_k}\stiefel(n,p)}
+        =\tinyfrac12\norm{S_k\odd(S_k\transp\bar  S)}_F^2
+        +\norm{(I-S_kS_k\transp)\bar S}_F^2\\
+  g_{k+1}=&\tinyfrac12\norm{S_{k+1}\odd(S_{k+1}\transp\bar  S)}_F^2
+            +\norm{(I-S_{k+1}S_{k+1}\transp)\bar        S}_F^2
+\end{align*}
+
+\subsection{Weighted Riemannian Mean}\hylabel{sec:striemann}
+We consider instead, the least square  problem in Riemannian distances
+$F(S)=\half\sum_l w_l d^2_{\stiefel}(S,S_l)$ subject to $S\in\stiefel(n,p)$
+where $w$ is a convex combination as above.
+Using quasi-geodesics between $S$ and any $S_l$, we have
+$d^2_{\stiefel}(S,S_l)=-\trace(\tinyfrac12\Omega_l^2+S\transp\Xi_l^2 S)$,
+where $\Xi_l=\tinyfrac12\log((I-2S_lS_l\transp)(I-2SS\transp))\in\solie_{SS\transp}(n)$, and
+$\Omega_l=\log(S\transp\exp(-\Xi_l)S_l)\in\solie(p)$;
+the covariant derivative reads
+\begin{align*}
+\covder_t
+  d^2_{\stiefel}(S,S_l)=&\dprod{\covder_t \dot\beta_l}{\dot\beta_l}_{T_S\stiefel(n,p)}+\dprod{\dot\beta_l}{\covder_t\dot\beta_l}_{T_S\stiefel(n,p)}\\
+  =&\dprod{\Xi_l\beta_l(t)\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}+\dprod{\dot\beta_l}{\Xi_l\beta_l(t)\Omega_l}_{T_S\stiefel(n,p)}\\
+\covder_t
+  d^2_{\stiefel}(S,S_l)\lvert_{t=0}=&2\dprod{\Xi_lS\Omega_l}{\Xi_lS+S\Omega_l}_{T_S\stiefel(n,p)}
+\end{align*}
+Here, the covariant derivative is analytically known, so the direct approach is  simpler
+than the projection of the embedded approach used for Euclidean mean.
+Then, since $\Xi_lS+S\Omega_l\in{T_S\stiefel(n,p)}$, it gives the gradient
+as the unique vector in ${T_S\stiefel(n,p)}$ whose inner product with
+a tangent vector $v$ is the covariant derivative along this vector:
+\begin{align}
+&\grad F(S)=\sum_l w_l\Xi_lS\Omega_l\hylabel{eq:gradstiefeleuclid}\\
+&\begin{cases}
+  \Xi_l=\half\log((I-2S_lS_l\transp)(I-2SS\transp))\\
+  \Omega_l=\log(S\transp \exp(-\Xi_l)S_l)
+\end{cases}\notag
+\end{align}
+As for the Hessian, defined by $ \dprod{\hess d^2_{\stiefel}(S,S_l)[\Delta]}{\Delta}_{T_S\stiefel(n,p)}
+=\covder^2_t
+  d^2_{\stiefel}(S,S_l)\lvert_{t=0}$, we get
+
+\begin{align*}
+\covder^2_t
+  d^2_{\stiefel}(S,S_l)\lvert_{t=0}=&\dprod{\hess d^2_{\stiefel}(S,S_l)[\Delta]}{\Delta}_{T_S\stiefel(n,p)}
+\\
+  \covder^2_t
+  d^2_{\stiefel}(S,S_l)=&2\dprod{\Xi_l\covder_t
+                          \beta_l\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}+2\dprod{\Xi_l\beta_l\Omega_l}{\covder_t\dot\beta_l}_{T_S\stiefel(n,p)}
+  \\
+=&2\dprod{\Xi_l\covder_t
+                          \beta_l\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}+2\dprod{\Xi_l\beta_l\Omega_l}{\Xi_l\beta_l\Omega_l}_{T_S\stiefel(n,p)}
+  \\
+ =&2\dprod{\Xi_l(\dot\beta_l+3\beta_l)\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}
+    +2\dprod{\Xi_l(I_n-\tinyfrac12
+    SS\transp)\Xi_l\beta_l\Omega_l^2}{\beta_l}_{\euclid}
+  \\
+ =&2\dprod{\Xi_l(\dot\beta_l+3\beta_l)\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}
+  +2\dprod{(\Omega_l^2\kron(\Xi_l(I_n-\tinyfrac12
+    SS\transp)\Xi_l))\Vect(\beta_l)}{\Vect(\beta_l)}_{\euclid}
+\end{align*}
+where $\covder_t
+                          \beta_l=\dot\beta_l+\Gamma(\beta_l,\beta_l)$
+                          with  skew-symmetry used for $\Xi_l$ and $\Omega_l$; it requires {\em inverting} $\beta_l$ into $\dot\beta_l$ to obtain
+$\Delta=\dot\beta_l\lvert_{t=0}$. Since $\exp$ commutes with its
+argument we have $\dot\beta_l=\Xi_l\beta_l+\beta_l\Omega_l$, therefore
+$\Vect(\dot\beta_l)=(I_p\kron\Xi_l-\Omega_l\kron
+                     I_n)\Vect(\beta_l)$
+\begin{align*}
+  \covder^2_t
+&  d^2_{\stiefel}(S,S_l)=2\dprod{\Xi_l(\dot\beta_l+3\beta_l)\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}
+  \\&\quad
+  -2\dprod{(I_p\kron\Xi_l-\Omega_l\kron
+                     I_n)\inv(\Omega_l^2\kron(\Xi_l(I_n-\tinyfrac12
+    SS\transp)\Xi_l))(I_p\kron\Xi_l-\Omega_l\kron
+                     I_n)\inv\Vect(\dot\beta_l)}{\Vect(\dot\beta_l)}_{\euclid}
+\end{align*}
+where distributivity of transpose over $\kron$ introduced the minus
+sign ($(R\kron
+ S)\transp=R\transp\kron S\transp$).
+Let $A_l$ and $B_l$ be defined such that $B_l\transp\kron A_l$ equals
+left factor in last term, then using $(I_n-\tinyfrac12
+SS\transp)\inv=I_n+SS\transp$, we get at last:
+\begin{align*}
+\covder^2_t
+d^2_{\stiefel}(S,S_l)=&2\dprod{\Xi_l(\dot\beta_l+3\beta_l)\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}
+                        -2\dprod{\Vect(A_l\dot\beta_lB_l)}{\Vect(\dot\beta_l)}_{\euclid}
+  \\
+  =&2\dprod{\Xi_l(\dot\beta_l+3\beta_l)\Omega_l}{\dot\beta_l}_{T_S\stiefel(n,p)}
+-2\dprod{(I_n+SS\transp)A_l\dot\beta_lB_l}{\dot\beta_l}_{T_S\stiefel(n,p)}
+\\
+\hess
+  d^2_{\stiefel}(S,S_l)[\Delta]=&2\Xi_l(\Delta+3S)\Omega_l-2(I_n+SS\transp)A_l\Delta
+                                  B_l
+\\
+\hess F(S)[\Delta]=&6\grad F(S)+2\sum_l
+                     w_l(\Xi_l\Delta\Omega_l-(I_n+SS\transp)A_l\Delta B_l)
+\end{align*}
+
+As a consequence, Newton-Kantorovich's equation  reads
+\begin{align*}
+\sum_l w_l(\Omega_l\kron\Xi_l+B_l\transp\kron
+  ((I_n+SS\transp) A_l))\Vect(\Delta)=&\tinyfrac72\sum_l w_l\Vect(\Xi_lS\Omega_l)\\
+\sum_l w_l(\Omega_l\kron\Xi_l+(I_p\kron(I_n+SS\transp))(B_l\transp\kron A_l))\Vect(\Delta)=&\tinyfrac72\sum_l w_l\Vect(\Xi_lS\Omega_l)
+\end{align*}
+with
+\begin{align*}
+&  B_l\transp\kron A_l=(I_p\kron\Xi_l-\Omega_l\kron
+                     I_n)\inv(\Omega_l^2\kron(\Xi_l(I_n-\tinyfrac12
+    SS\transp)\Xi_l))(I_p\kron\Xi_l-\Omega_l\kron
+                        I_n)\inv\\
+  &\begin{cases}
+   I_p\kron\Xi_l-\Omega_l\kron I_n\in\solie(np)\\
+\Omega_l\kron\Xi_l, \quad\Omega_l^2\kron(\Xi_l(I_n-\tinyfrac12
+SS\transp)\Xi_l)\in\slie(np)
+\end{cases}
+\end{align*}
+and the new direction $\Delta$ in conjugate gradient is equal to
+\begin{align}
+ \Vect(\Delta)=&\frac72\biggl(\sum_l w_l(\Omega_l\kron\Xi_l+(I_p\kron(I_n+SS\transp))(B_l\transp\kron A_l))\biggr)\inv\biggl(\sum_l w_l\Vect(\Xi_lS\Omega_l)\biggr)\hylabel{eq:tangent}
+\end{align}
+
+Notice that the approach in
+\citep{10.1007/978-3-642-40020-9_39} is quite involved as the
+following calculations show
+\begin{align*}
+\extder(\grad F(S))[\Delta]=&\sum_l
+                              w_l\bigl(\tinyfrac12\extder(2\Xi_l)[\Delta]S\Omega_l+\Xi_l\Delta\Omega_l+\Xi_lS\extder(\Omega_l)[\Delta]\bigr)
+\end{align*}
+Using \hyautoref{app:expderivative} and \hyautoref{app:logderivative},
+    we proceed with calculations that depend on $\Delta\in T_S\stiefel(n,p)$
+\begin{align*}
+\extder(2\Xi_l)[\Delta]=&
+                          \extder(\log((I-2S_lS_l\transp)(I-2SS\transp)))[\Delta]
+  \\
+  =&\bar
+     f_l(\adjoint_{2\Xi_l})(-4(I-2SS\transp)(I-2S_lS_l\transp)(I-2S_lS_l\transp)\symm(S))\Delta
+  \\
+  =&-4\bar
+     f_l(\adjoint_{2\Xi_l})((I-2SS\transp)\symm(S))\Delta
+  \\
+  \extder(\exp(-\Xi_l))[\Delta]=&-\exp(-\Xi_l)f_l(-\adjoint_{\Xi_l})(\Xi_l)\Delta
+    \\                              
+  \extder(S\transp\exp(-\Xi_l)S_l))[\Delta]=&\Delta\transp\exp(-\Xi_l)S_l-S\transp\exp(-\Xi_l)\extder(\exp(-\Xi_l))[\Delta] S_l
+  \\
+  \extder(\Omega_l)[\Delta]=&\extder(\log(S\transp\exp(-\Xi_l)S_l))
+                            [\Delta]
+  \\
+  =&\bar
+     f_l(\adjoint_{\Omega_l})((S\transp\exp(-\Xi_l)S_l)\inv\extder(S\transp\exp(-\Xi_l)S_l))[\Delta])
+\end{align*}
+and there is no apparent simplifications using relationships between
+series in the adjoint operator, in order to obtain as a  concise
+formula as direct covariant derivative, after projections.
+Notice that this approach \cite{10.1007/978-3-642-40020-9_39} should carry over
+quasi geodesic as well.
+
+
+\begin{algorithm}[H]
+  \caption{conjugate gradient Riemannian mean iteration in $\stiefel(n,p)$}
+    %% $(S_k, \Delta_k, g\grad F(S_k),  \hess F(S_k)[\Delta_k])$
+    \hylabel{algo:conjgradstiefelriemann}
+\textbf{Stiefel-Riemannian-mean-iteration}
+$(S_k, \Delta_k, \grad F(S_k),  \hess F(S_k)[\Delta_k])$\\
+$\Omega_k=S_k\transp\Delta_k$,
+$\Xi_k=2(\odd(\Delta_kS_k\transp)+S_k\Delta_k\transp S_kS_k\transp)$\;
+quasi-geodesic search $t_{\min}=\arg\min F(\exp(t\Xi_k)S_k\exp(t\Omega_k)$\;
+$S_{k+1}=\exp(t_{\min}\Xi_k)S_k\exp(t_{\min}\Omega_k)$ \;
+parallel transport $\Delta_1=\pi_{T_{S_{k+1}}}(\Delta_k)$
+/* approximate velocity solution $\Delta_k(t_{\min})$ */ \;
+Newton-Kantorovich $\Delta_2$
+/* \hyautoref{eq:tangent} */\;
+convex combination $\Delta_{k+1}=\alpha_k\Delta_1+(1-\alpha_k)\Delta_2$
+/* Fletcher-Reeves */ \;
+\Return(${S_{k+1}, \Delta_{k+1}, \grad F(S_{k+1}),  \hess F(S_{k+1})[\Delta_{k+1}]}$)
+\end{algorithm}
+where, using \hyautoref{eq:gradstiefeleuclid},
+
+$
+\begin{cases}
+\alpha_k=\frac{\abs{g_{k+1}}}{\abs{g_k}+\abs{g_{k+1}}}\\
+g_k=\dprod{\grad F(S_k)}{\grad F(S_k)}_{T_{S_k}\stiefel(n,p)}=\dprod{\sum_lw_l\Xi_lS_k\Omega_l}{(I-\tinyfrac12S_kS_k\transp)\sum_lw_l\Xi_lS_k\Omega_l}_{\euclid}\\
+g_{k+1}=\dprod{\grad F(S_{k+1})}{\grad F(S_{k+1})}_{T_{S_{k+1}}\stiefel(n,p)}
+\end{cases}
+$
+
+
+\section{Symmetric Definite Positive manifold}\hylabel{sec:sdp}
+The manifold $\spdlie(n)$ of $n\times n$ symmetric definite positive
+matrices
+is known for long, with tangent space,  projectors, geodesic and
+velocity equations
+\begin{align*}
+  T_P\spdlie(n)=&\slie(n)\\
+  \proj_{T_P}(X)=&\symm(X),\quad \proj_{N_P}(X)=\odd(X)\\
+  \ddot\gamma-\dot\gamma \gamma\inv \dot\gamma=0\\
+\end{align*}
+where orthogonality of projection is fulfilled from
+$\dprod{\symm(X)}{\odd(X)}_{\euclid}=0$ for any $X\in\gllie(n)$;
+geodesic equation
+simplifies to $\partial_t(\gamma\inv\dot\gamma)=0$ and 
+solution reads
+\begin{align*}
+  &\begin{cases}
+    Y(t)=P^{\half}\exp(tP^{-\half}SP^{-\half})P^{\half}\in\spdlie(n)\\
+    Y(0)=P\in\spdlie(n),\quad \dot Y(0)=S\in\slie(n)
+  \end{cases}
+\end{align*}
+where the canonical metric in $T_P\spdlie(n)$ is
+\begin{align*}
+\dprod{\Delta_1}{\Delta_2}_{{T_P\spdlie(n)}}=\dprod{P\inv\Delta_1}{P\inv\Delta_2}_{\euclid}
+\end{align*}
+Since there is a single geodesic joining $Y_1$, $Y_2\in\spdlie(n)$.
+\begin{align*}
+d_{\spdlie}(Y_1,Y_2)=\norm{\log(Y_1^{-\half}Y_2Y_1^{-\half})}_F=\biggl(\sum_{i=1}\ln^2(\lambda_i)\biggr)^\half,%\spdlie
+    \lambda_i\in \Lambda(Y_1\inv Y_2)
+\end{align*}
+
+
+For the velocity equation,  we
+simply get
+\begin{align*}
+ \Delta(t)= \dot
+  Y(t)=SP^{-\half}\exp(tP^{-\half}SP^{-\half})P^{\half}=P^{\half}\exp(tP^{-\half}SP^{-\half})P^{-\half}S=\dot
+  Y\transp(t)\in\slie(n)
+\end{align*}
+
+
+\subsection{Gradient and Hessian}\hylabel{sec:sdpgradhess}
+As in Stiefel case, let $F(P)$ be a function to optimize in $\spdlie(n)$, we consider
+the manifold as embedded in $\Rset^{n\times n}$ and $\bar F$
+as its extension to the Euclidean space; then, for $\Delta\in T_P\spdlie(n)$ 
+\begin{align*}
+  \grad F(P)=&\proj_{T_P}(\grad \bar F(P))=\symm(\grad \bar F(P))
+  \\
+  \extder(\grad  F(P))[\Delta]
+  =&
+     \symm(\extder(\grad \bar F(P))[\Delta])
+\end{align*}
+\begin{align*}
+  \hess F(P)[\Delta]
+  =&\proj_{T_P}(\extder(\grad  F(P))[\Delta])\\
+  =&\symm(\extder(\grad \bar F(P))[\Delta])
+\end{align*}
+\subsection{Weighted Euclidean Mean}\hylabel{sec:sdpeuclid}
+For weighted Euclidean mean we consider a set $\set{P_l}_{l=1}^N$ of
+matrices in $\spdlie(n)$ and the minimization problem
+$F(P)=\half\sum_l w_l d^2_{\euclid}(P,P_l)$ subject to $P\in\spdlie(n)$
+where $w$ is a convex combination ($\sum_{l=1}^N w_l=1$ and $w_l\geq
+0$) of $P_l$ matrices whose centroid is $\bar P=\sum_l w_l P_l$.
+\begin{align*}
+  \grad \bar F(P)=&\sum_l w_l(P-P_l)=P-\bar P\\
+  \extder(\grad \bar F(P))[\Delta]=&\Delta
+  \\
+  \grad  F(P)=&\symm(P-\bar P)=P-\bar P
+                \\
+  \hess F(P)[\Delta]
+=&\symm(\extder(\grad \bar F(P))[\Delta])=\Delta\in \slie(n)
+\end{align*}
+\begin{algorithm}[H]
+  \caption{conjugate gradient Euclidean mean iteration in $\spdlie(n)$}
+    \hylabel{algo:conjgradspdeuclid}
+\textbf{SDP-Euclidean-mean-iteration}(${P_{k+1}, \Delta_k, \grad F(P_k),  \hess F(P_k)[\Delta_k]}$)\\
+geodesic search $t_{\min}=\arg\min F(P_k^{\half}\exp(tP_k^{-\half}\Delta_kP_k^{-\half})P_k^{\half})$\;
+$P_{k+1}=P_k^{\half}\exp(t_{\min}P_k^{-\half}\Delta_kP_k^{-\half})P_k^{\half}$\;
+$\Delta_1=\Delta_kP_k\inv P_{k+1}$ /* velocity $\Delta_k(t_{\min})$ */ \;
+Newton-Kantorovich $\Delta_2=-P_{k+1}+\bar P $  \;
+convex combination $\Delta_{k+1}=\alpha_k\Delta_1+(1-\alpha_k)\Delta_2$
+/* Fletcher-Reeves */ \;
+\Return(${P_{k+1}, \Delta_{k+1}, \grad F(P_{k+1}),  \hess F(P_{k+1})[\Delta_{k+1}]}$)
+\end{algorithm}
+where
+$\begin{cases}
+  \alpha_k=\frac{g_{k+1}}{g_k+g_{k+1}}\\
+  g_k=\dprod{\grad F(P_k)}{\grad
+    F(P_k)}_{T_{P_k}\spdlie(n)}
+%%  =\dprod{I-P_k\inv\bar P}{I-P_k\inv\bar    P}_{\euclid}
+  =\norm{I-P_k\inv\bar P}_F^2\\
+  g_{k+1}=\norm{I-P_{k+1}\inv\bar P}_F^2
+\end{cases}$
+\subsection{Weighted Riemannian Mean}\hylabel{sec:sdpriemann}
+We consider the least square  problem in Riemannian distances
+$F(P)=\half\sum_l w_l d^2_{\spdlie}(P,P_l)$ subject to $P\in\spdlie(n)$
+where $w$ is a convex combination as usual.
+However, there is no analytical solution known so far to the first
+order optimality condition (critical
+point)
+\begin{align*}
+\sum_l w_l\log(P_l\inv P)=0
+\end{align*}
+and the second order condition yielding the Newton-Kantorovich's
+equation involves  an infinite series related
+to the $Log$, for evaluating the hessian; this evaluation is known to require a big number of
+leading terms to reach convergence an furthermore calculations are prone to
+expression swell (exponential growth of entries).
+ 
+\section{Cholesky decomposition manifold}\hylabel{sec:llt}
+Recently, \cite{lin2019riemannian} establishes a diffeomorphism
+between $\ltrilie^+(n)$ and $\spdlie(n)$ thanks to the Cholesky
+factorization $\spdlie(n)\ni P=LL\transp$ with invertible
+$L\in\ltrilie^+(n)$. This diffeomorphism introduces a metric whose
+Christoffel symbols are all zero and is proven to be a bi-invariant
+isomorphism so that $d_{\ltrilie^+(n)}(L,K)=d_{\spdlie(n)}(P,Q)$
+where $P=LL\transp$ and $Q=KK\transp$. This distance named
+Log-Cholesky, after the decomposition, involves computations of
+logarithms of positive reals but no logarithm of matrices at all.
+
+
+The manifold $\ltrilie^+(n)$ of $n\times n$ invertible lower triangular
+matrices $L=\ltri(L)+\diag(L)$ has tangent space characterized by
+\begin{align*}
+  T_L\ltrilie^+(n)=&\ltrilie(n)\\
+  \proj_{T_L}(X)=&\ltri(X)+\diag(X),\quad \proj_{N_L}(X)=\utri(X)
+\end{align*}
+since $X=\ltri(X)+\diag(X)+\utri(X)$ and orthogonality
+$\dprod{\ltri(X)+\diag(X)}{\utri(X)}_{\euclid}=0$
+is clearly satisfied.
+The canonical metric in tangent space  is defined by
+\begin{align*}
+\dprod{\Delta_1}{\Delta_2}_{T_L\ltrilie^+(n)}=\dprod{\ltri(\Delta_1)}{\ltri(\Delta_2)}_{\euclid}+\dprod{\diag\inv(L)\diag(\Delta_1)}{\diag\inv(L)\diag(\Delta_2)}_{\euclid}
+\end{align*}
+Equipped with this metric,
+\begin{theorem}[\cite{lin2019riemannian}]
+  On the Riemannian manifold $\ltrilie^+(n)$, a geodesic reads
+\begin{align*}
+  Y(t)=&\ltri(L)+t\ltri(X)+\diag(L)\exp(t\diag(X)diag\inv(L))\\
+  Y(0=&L,\quad \dot Y(0)=X
+\end{align*}
+moreover, the unique geodesic from  $K$ to $L$ in $\ltrilie^+(n)$, is given by
+\begin{align*}
+  Y(t)=&\ltri(L)+t(\ltri(K)-\ltri(L))+\diag(L)\exp(t(\log(\diag(K))-\log(\diag(L))))\\
+  \dot Y(0)=&\ltri(K)-\ltri(L))+(\log(\diag(K))-\log(\diag(L)))\diag(L)
+\end{align*}
+and distance
+\begin{align*}
+d^2_{\ltrilie^+(n)}(L,K)=\norm{\ltri(K)-\ltri(L)}_F^2+\norm{\log(\diag(K))-\log(\diag(L))}_F^2
+\end{align*}
+
+\end{theorem}
+where the logarithms are clearly all taken for positive reals. Notice
+that diagonal matrices commute, so that expression accomodate
+permuting diagonals.
+
+Interestingly, it is also proven that the differential from
+$T_L\ltrilie^+(n)$ to
+$T_{LL\transp}\spdlie(n)$ is given by
+$\covder_L(X)=2\symm(LX\transp)$ and conversely from
+$T_{P}\spdlie(n)$ to $T_L\ltrilie^+(n)$ where $P=LL\transp$ by
+$\covder_P(W)=L(L\inv W L^-{}\transp)_{\tinyfrac12}$ under the
+concise notation $A_{\tinyfrac12}=\ltri(A)+\diag(A)/2 \in T_L
+\ltrilie^+(n)$ for taking the lower triangular part of a matrix with
+its diagonal halved. As a consequence, the metric for $W,V\in\slie(n)$
+in tangent space
+at $P=LL\transp$, fulfills
+\begin{align*}
+\dprod{W}{V}_{T_P\spdlie(n)}=\dprod{L(L\inv W L^-{}\transp)_{\tinyfrac12}}{L(L\inv V L^-{}\transp)_{\tinyfrac12}}_{T_L\ltrilie^+(n)}
+\end{align*}
+Finally, unlike in the standard parametrization, the  question of parallel
+transportation in $\spdlie(n)$ is answered
+from the analytical solution for its counterpart in $\ltrilie^+(n)$
+\begin{proposition}[\cite{lin2019riemannian}]
+Parallel
+transportation $\tau_{PQ}$ from $P=LL\transp$ to $Q=KK\transp$ in $\spdlie(n)$
+follows from (analytically known) $\tau_{LK}$ from $L$ to $K$ in $\ltrilie^+(n)$ 
+\begin{align*}
+  X=&L(L\inv WL^-{}\transp)_{\tinyfrac12}\\
+  \tau_{LK}(X)=&\ltri(X)+\diag(K)\diag(L)\inv\diag(X)\\
+  \tau_{PQ}(W)=&2\symm(K(\ltri(X)+\diag(K)\diag\inv(L)\diag(X))\transp\\
+\end{align*}
+\end{proposition}
+\subsection{Gradient and Hessian}\hylabel{sec:chogradhess}
+Let $F(L)$ be a function to optimize in $\ltrilie^+(n)$, we consider
+the manifold as embedded in $\Rset^{n\times(n+1)/2}$ and $\bar F$
+as its extension to the Euclidean space; then, for $\Delta\in T_L\ltrilie^+(n)$ 
+\begin{align*}
+  \grad F(L)=&\proj_{T_L}(\grad \bar F(L))=\ltri(\grad \bar F(L))+\diag(\grad \bar F(L))
+  \\
+  \extder(\grad  F(L))[\Delta]
+  =&
+     \ltri(\extder(\grad \bar F(L))[\Delta])+\diag(\extder(\grad \bar F(L))[\Delta])
+\end{align*}
+\begin{align*}
+  \hess F(L)[\Delta]
+  =&\proj_{T_L}(\extder(\grad  F(L))[\Delta])\\
+  =&\ltri(\extder(\grad \bar F(L))[\Delta])+\diag(\extder(\grad \bar F(L))[\Delta])
+\end{align*}
+\subsection{Weighted Euclidean Mean}\hylabel{sec:choeuclid}
+In Euclidean distances, the objective to minimize over a set $\set{L_l}_{l=1}^N$ of
+matrices in $\ltrilie^+(n)$ is
+$F(L)=\half\sum_l w_l \norm{L-L_l}_F^2$
+subject to $L\in\ltrilie^+(n)$
+where  $w$ is a convex combination. Letting $\bar L=\sum_l w_l L_l$,
+we get
+\begin{align*}
+\grad \bar F(L)=&L-\bar L=\grad F(L)\\
+\extder(\grad F(L))[\Delta]=&\proj_{T_L}(\ltri(\Delta)+\diag(\Delta))=\Delta\\
+\hess F(L)[\Delta]=&\ltri(\Delta)+\diag(\Delta)=\Delta
+\end{align*}
+\begin{algorithm}[H]
+  \caption{conjugate gradient Euclidean mean iteration in $\ltrilie^+(n)$}
+    \hylabel{algo:conjgradchoeuclid}
+\textbf{Cholesky-Euclidean-mean-iteration}(${L_{k+1}, \Delta_k, \grad F(L_k),  \hess F(L_k)[\Delta_k]}$)\\
+geodesic search $t_{\min}=\arg\min F(\ltri(L_k)+t\ltri(\Delta_k)+\diag(L_k)\exp(t\diag(\Delta_k)\diag\inv(L_k))$\;
+$L_{k+1}=\ltri(L_k)+t_{\min}\ltri(\Delta_k)+\diag(L_k)\exp(t_{\min}\diag(\Delta_k)\diag\inv(L_k))$\;
+parallel transportation $\Delta_1=\tau_{L_kL_{k+1}}(\Delta_k)=\ltri(\Delta_k)+\diag(L_{k+1})\diag\inv(L_k)\diag(\Delta_k)$\;
+Newton-Kantorovich $\Delta_2=-L_{k+1}+\bar L $  \;
+convex combination $\Delta_{k+1}=\alpha_k\Delta_1+(1-\alpha_k)\Delta_2$
+/* Fletcher-Reeves */ \;
+\Return(${L_{k+1}, \Delta_{k+1}, \grad F(L_{k+1}),  \hess F(L_{k+1})[\Delta_{k+1}]}$)
+\end{algorithm}
+where 
+$\begin{cases}
+  \alpha_k=\frac{g_{k+1}}{g_k+g_{k+1}}\\
+  g_k=\dprod{\grad F(L_k)}{\grad
+    F(L_k)}_{T_{L_k}\ltrilie^+(n)}\\
+ \quad\quad =\norm{\ltri(L_k-\bar L)}_F^2+\norm{\diag\inv(L_k)\diag(L_k-\bar L)}_F^2\\
+  g_{k+1}=\norm{\ltri(L_{k+1})-\ltri(\bar L)}_F^2+\norm{I-\diag\inv(L_{k+1})\diag(\bar L)}_F^2
+\end{cases}$
+
+To be deterministic, notice that geodesic search requires a Taylor expansion at order $n$ to get a
+polynomial system of equations along the diagonal matrices.
+  
+\subsection{Weighted Riemannian Mean}\hylabel{sec:choriemann}
+In Riemannian distances, we aim at minimizing
+$F(L)=\half\sum_l w_l d^2_{\ltrilie^+(n)}(L,L_l)$
+subject to $L\in\ltrilie^+(n)$, over a set $\set{L_l}_{l=1}^N$ of
+matrices in $\ltrilie^+(n)$. Let averaging lower triangular invertible
+matrices with $\bar L=\sum_l w_l\ltri(L_l)$ and
+$\bar D=\sum_l w_l\log(\diag(L_l))$, the strict lower triangular and
+the diagonal average respectively
+\begin{align*}
+\grad \bar F(L)=&\ltri(L)-\bar L+\diag\inv(L)(\log(\diag(L))-\bar D)\\
+\grad F(L)=&\proj_{T_L}\grad \bar F(L)=\grad \bar F(L)
+%% \ltri(L)+\log(\diag(L))-\bar L-\bar D
+             \\
+  \extder(\grad F(L))[\Delta]=&\ltri(\Delta)+\diag(\Delta)\diag^{-2}(L)(I+\bar
+  D-\log(\diag(L))\\
+  \hess F(L)[\Delta]=&\proj_{T_L}\extder(\grad F(L))[\Delta]=\extder(\grad F(L))[\Delta]
+\end{align*}
+\begin{algorithm}[H]
+  \caption{conjugate gradient Riemannian mean iteration in $\ltrilie^+(n)$}
+    \hylabel{algo:conjgradchoriemann}
+\textbf{Cholesky-Riemannian-mean-iteration}(${L_{k+1}, \Delta_k, \grad F(L_k),  \hess F(L_k)[\Delta_k]}$)\\
+geodesic search $t_{\min}=\arg\min F(\ltri(L_k)+t\ltri(\Delta_k)+\diag(L_k)\exp(t\diag(\Delta_k)\diag\inv(L_k))$\;
+$L_{k+1}=\ltri(L_k)+t_{\min}\ltri(\Delta_k)+\diag(L_k)\exp(t_{\min}\diag(\Delta_k)\diag\inv(L_k))$\;
+parallel transportation $\Delta_1=\tau_{L_kL_{k+1}}(\Delta_k)=\ltri(\Delta_k)+\diag(L_{k+1})\diag\inv(L_k)\diag(\Delta_k)$\;
+Newton-Kantorovich
+$\begin{cases}
+  \ltri(\Delta_2)=\bar L-\ltri(L_{k+1})\\
+  \diag(\Delta_2)=\diag(L_{k+1})\diag(\bar D-\log(\diag(L_{k+1}))\diag\inv(I+\bar D-\log(\diag(L_{k+1}))
+\end{cases}
+\hspace{-.5cm}$  \;
+convex combination $\Delta_{k+1}=\alpha_k\Delta_1+(1-\alpha_k)\Delta_2$
+/* Fletcher-Reeves */ \;
+\Return(${L_{k+1}, \Delta_{k+1}, \grad F(L_{k+1}),  \hess F(L_{k+1})[\Delta_{k+1}]}$)
+\end{algorithm}
+where 
+$\begin{cases}
+\alpha_k=\frac{g_{k+1}}{g_k+g_{k+1}}\\
+g_k=\norm{\ltri(L_k)-\bar L}^2_F+\norm{\diag\inv(L_k)(\log(\diag(L_k))-\bar
+    D)}^2_F\\
+g_{k+1}=\norm{\ltri(L_{k+1})-\bar L}^2_F+\norm{\diag\inv(L_{k+1})(\log(\diag(L_{k+1}))-\bar
+    D)}^2_F
+\end{cases}$
+    
+
+\section{Principal Component Analysis of matrices in $\spdlie(n)$}\hylabel{sec:opca}
+Introducing a confidence interval $\tau\in(0,1]$, the $\pca$ applies
+on Stiefel manifold (Orthogonal manifold when $\tau=1$) as well as
+semi-definite symmetric matrices with $\tau<1$ such that the spectral
+decomposition leads to the Stiefel instead of Orthogonal manifold.
+Let the eigenvalues of a matrix in $\spdlie(n)$ be ordered
+decreasingly $\lambda_1\geq ... \geq \lambda_n>0$, then we define
+$p=\arg\min_k \frac{\sum_1^k \lambda_i}{\sum_1^n \lambda_i}\geq \tau$.
+As a teaching example, we build covariance $40\times 40$ matrices from
+raw images all of which are labeled; this example provides 8 classes with 10
+different items per class whence $80$ $40\times 40$ matrices all in
+$\spdlie(40)$.  For second order moments clustering, it looks
+medium-sized compared with examples found in the literature, since
+conjugate gradient algorithm requires Kronecker product that return
+sparse (both block diagonal and blocks of diagonal) matrices of
+squared size $1600 \times 1600$.
+In K-means algorithm, each $\spd$ matrix in the set is assigned to the
+nearest centroid class \wrt to $d_{\spdlie}$ (no tie breaking, whence possibly multiple assignments).
+All the
+conjugate gradient algorithms have been numerically implemented and
+the issues detailed in the next sections occur for a class or
+another
+along the K-means 
+clustering. Even in the orthogonal case $\stiefel(n,n)$, they prevent
+any run to complete until the K-means algorithm
+converges to a steady clustering; we consider them as major obstructions to carrying the
+$\pca$ to second order moments clustering.
+
+\subsection{Inverse mapping $\stiefel(n,p)$ to $\spdlie(n)$}\hylabel{sec:stiefeltospd}
+First, we recall the Weyl's inequality for the sum of Hermitian matrices
+\begin{align*}
+\lambda_{l}(H_1)+\lambda_{k}(H_2)\leq  \lambda_i(H_1+H_2)\leq \lambda_{r}(H_1)+\lambda_{s}(H_2)
+  ,\quad  r+s-1\leq i\leq l+k-n
+\end{align*}
+
+In particular, we get under $\aghm$
+\begin{align*}
+  \lambda_i(H_1+H_2)&\geq \lambda_{l}(H_1)+\lambda_{k}(H_2)\geq 2\sqrt{\lambda_{l}(H_1)\lambda_{k}(H_2)}\geq 4\frac{\lambda_{l}(H_1)\lambda_{k}(H_2)}{\lambda_{l}(H_1)+\lambda_{k}(H_2)}
+\end{align*}
+which extends to any sum $\sum H_j$ of $N$ Hermitian matrices, in particular
+\begin{align*}
+  \lambda_n(\sum H_j)&\geq \sum \lambda_{n}(H_j)\geq N(\prod\lambda_{n}(H_j))^{\frac1N}\\
+  \lambda_1(\sum H_j)&\leq \sum \lambda_{1}(H_j)
+\end{align*}
+Among many inverse mapping sustained by Weyl's inequality for a set $\set{S_l\in\spdlie(n)}_{l=1}^N$, it suggests to compute the geometric mean of eigenvalues 
+componentwise $\prod_{l=1}^N
+(\lambda_i(S_l)))^{\frac1N})$ for $i=1,n$ to get $\Lambda_\tau$,
+along with the orthonormal complement $Q_\perp$
+of geometric mean $Q_\tau\in\stiefel(n,p)$ to
+yield  in $\spdlie(n)$, 
+\begin{align*}
+\lambda_\tau\inv(\Lambda_\tau,Q_\tau)=
+\begin{bmatrix}Q_\tau&Q_\perp\end{bmatrix}\diag(\Lambda_\tau)\begin{bmatrix}Q_\tau&Q_\perp\end{bmatrix}\transp
+\end{align*}
+
+
+\subsection{Stiefel quasi-geodesic issues}\hylabel{sec:stiefel_issues}
+In \cite{DolcettiPertici2016} the authors extend the constructive
+ $\svd$-system algorithm based on singular value decomposition by \cite{Gallier00computingexponentials} to
+the principal logarithm of a {\bf $\odd$ symmetric} matrix even in the case
+of a $-1$ eigenvalue. Therefore, computation of a quasi-geodesic
+between $S_1$, and $S_2$ in $\stiefel(n,p)$ looks tractable by
+\hyautoref{thm:quasigeodesic}. 
+
+\subsubsection{principal logarithm of $\Xi$}\hylabel{sec:xi_issue}
+ Let $Q_1$, $Q_2$ be orthogonal matrices for some $n$ and consider the (non full row rank) case
+\begin{align*}
+S_1=&\begin{bmatrix}0\\Q_1\end{bmatrix},\quad
+  S_2=\begin{bmatrix}Q_2\\0\end{bmatrix}
+  \\
+  S_1\transp S_1=&Q_1\transp Q_1=I,\quad
+  S_2\transp S_2=Q_2\transp Q_2=I
+  \\
+  G_1=&S_1S_1\transp\in\grassmann(n,k),\quad
+  G_2=S_2S_2\transp\in\grassmann(n,k)
+  \\
+    \commutator{G_1}{G_2}=&0
+\end{align*}
+so that $S_1\neq S_2$ and $(I-2G_2)(I-2G_1)=(I-2G_1)(I-2G_2)$;
+therefore the existence of a
+principal logarithm of a {\bf symmetric} matrix is raised. Notice that
+orthogonality is easily checked using $\grassmann(n,k)$ property
+$G_1^2=G_1$ and $G_2^2=G_2$.
+It is not hard to extend this issue %for the principal logarithm
+to a full row rank case of both $S_1,S_2\in\stiefel(n,p)$ by randomly
+generating such matrices.
+\subsubsection{principal logarithm of $\Omega$}\hylabel{sec:omega_issue}
+Let suppose, that $\Xi\in\solie_{SS\transp}$ has been computed, then
+the same issue is raised again for $S_1\transp\exp(-\Xi)S_2$ since it may be
+orthogonal with $-1$ eigenvalue and {\bf not $\odd$-symmetric}.
+As for orthogonality, it follows from quasi-geodesic equation at $t=1$:
+\begin{align*}
+S_2\transp\exp(\Xi)S_1S_1\transp\exp(-\Xi)S_2=S_2\transp(\exp(t\Xi)S_1\exp(t\Omega))=S_2\transp
+  S_2=I
+\end{align*}
+
+
+In \cite{Fortin2019orthogonal}, the $\svd$ system algorithm is
+extended to find Rodrigues' coefficients through the Cayley map
+for orthogonal matrices {\bf without} $-1$ eigenvalue, and the teaching
+example of \cite{Fortin2020clustering}
+used (in  orthogonal case) for  K-means clustering raises the
+principal logarithm issue of a {\bf not $\odd$-symmetric} matrix  in mostly half
+the Stiefel matrices associated to any confidence interval $\tau\in[0.8,0.95]$.
+
+\subsubsection{piecewise quasi-geodesics retrieval}\hylabel{sec:piecewisegeodesics}
+Let say that the quasi-geodesic between $S_1$ and $S_2$ is {\em complex}
+whenever either above cases arises.
+Until answering the existence of a principal logarithm for an orthogonal but not
+$\odd$-symmetric matrix, the control points idea in
+\cite{KRAKOWSKI201784}
+for de Casteljau's interpolation on Stiefel manifold suggests to
+recursively halve a {\em complex} quasi-geodesic by introducing
+intermediate Stiefel points (e.g. close to the euclidean mid) until each
+{\em complex} piece is made a Stiefel quasi-geodesic path.
+In our preliminary experiments, we observe that it happens that this
+midpoint splitting results with a machine overflow, i.e. no such
+piecewise quasi-geodesics are available for bounding their distance.
+In orthogonal case $\stiefel(n,n)$ where the
+$-1$ eigenvalue does not pose any problem, we encounter the
+numerical expression swell that leads too to an overflow for
+a piecewise
+quasi-geodesics path.
+It raises the
+issue about the best upper bound of $d^2_{\stiefel}(S,S_l)$, i.e.
+minimizing the sum of the
+distances of a quasi-geodesic path from $S$ to $S_l$.
+If a quasi-geodesic path is retrieved, the Stiefel distance is bounded by above and
+the first piece provides the pair $(\Xi_l,\Omega_l)$
+which is used without any further approximation in the conjugate
+gradient algorithm, since then 
+a geodesic
+emanating from $S$ does not required any endpoint.
+
+\subsection{Cholesky vs $\SDP$~ manifold issues}\hylabel{sec:cholesky_spd}
+As quoted before, the actual geometric mean computation in
+$\spdlie(n)$ is costly and prone to expression swell; therefore,
+several authors develop an alternate geometric mean fulfilling as much as
+possible invariant properties to some transforms and at least the
+$\aghm$ inequality. Among those,  the Log determinant $\alpha$-divergence
+mean \cite{CHEBBI20121872} reveals computationally effective within a
+reasonable number of K-means iterations (classes become steady within
+roughly 100 K-means iterations).
+The diffeomorphism between $\ltrilie^+(n)$ and $\spdlie(n)$ looks very
+promising for the expression swell issue and the time complexity, since
+it involves logarithm of reals and no eigenvalue computation.
+However, we should be aware that the metric in $\ltrilie^+(n)$ induces
+a metric in $\spdlie(n)$ that is different from the canonical metric, so
+that the geodesic between two points may be different according to
+which metric (canonical or induced by $\ltrilie^+(n)$) is chosen.
+But the major drawback, in the current setting, remains that the
+geometric mean \wrt the $\ltrilie^+(n)$ metric does not guarantee
+the $\aghm$ inequality as the following example shows:
+\begin{align*}
+\begin{cases}
+L_1=\begin{bmatrix}6 &0\\ -1& 4\end{bmatrix}\\
+L_2=\begin{bmatrix}8& 0\\ -6& 4\end{bmatrix}
+\end{cases}
+                              ,\quad
+  \begin{cases}
+P_1= L_1L_1\transp=\begin{bmatrix}36 &-6\\-6&17\end{bmatrix}\\
+P_2= L_2L_2\transp=\begin{bmatrix}64& -48\\ -48& 52\end{bmatrix}
+\end{cases}
+                             ,\quad
+  \begin{cases}
+\Lambda(P_1)=\begin{bmatrix}15.264& 37.736\end{bmatrix}\\
+\Lambda(P_2)=\begin{bmatrix}9.626&, 106.373\end{bmatrix}
+\end{cases}
+\end{align*}
+\begin{align*}
+&L=(L1+L_2)/2= \begin{bmatrix}7&0\\-3.5&  4\end{bmatrix}
+,\quad Q=L L\transp= \begin{bmatrix} 49.0 & -24.5 \\ -24.5&
+  28.25\end{bmatrix},\quad
+\Lambda(Q)= \begin{bmatrix}12.018 &
+ 65.231\end{bmatrix}
+ \\
+&  A=(P1+P_2)/2=\begin{bmatrix}50&  -27\\ -27&   34.5\end{bmatrix}
+                                               ,\quad
+\Lambda(A)= \begin{bmatrix}   14.159 & 70.340\end{bmatrix}
+\\
+&  H=2(P1\inv+P_2\inv)\inv=
+      \begin{bmatrix}37.012 &  -16.964\\ -16.964  &  23.775\end{bmatrix},\quad
+\Lambda(H)=  \begin{bmatrix}12.184& 48.603\end{bmatrix}
+  \\
+&\begin{cases}
+  \Lambda(A-Q)=\begin{bmatrix}-1.e-16& 7.25\end{bmatrix}\\
+  \Lambda(Q-H)=\begin{bmatrix}-0.189&16.652\end{bmatrix}
+\end{cases}\\
+\end{align*}
+therefore $ A\not\succeq Q\not\succeq H$ and the $\aghm$ inequality is violated.
+
+In order to compete the $\spdlie(n)$ log determinant $\alpha$-divergencce
+geometric mean \cite{CHEBBI20121872}, we have to solve the constrained weighted Riemannian
+mean
+\begin{align*}
+\bar L=&\arg\min_{L\in\ltrilie^+(n)}\half\sum_l w_l
+  d^2_{\ltrilie^+(n)}(L,L_l)\\
+       &\st \begin{cases} A-LL\transp\succeq 0\\
+         LL\transp-H\succeq 0
+\end{cases}
+\end{align*}
+where $A=\sum w_lL_lL_l\transp$ and $H=(\sum w_l (L_lL_l\transp)\inv)\inv$ are respectively
+the arithmetic and harmonic mean of the $L_lL_l\transp\in\spdlie(n)$
+matrices. This constrained optimization on a Riemannian manifold is
+hard because it involves non linear (quadratic) matrix inequalities.
+
+
+
+
+\section{Concluding remarks}\hylabel{sec:conclusion}
+In the article, we collect all the information necessary to minimize
+the Riemannian geodesic distance between a set of $\spdlie(n)$
+(resp. $\stiefel(n,p))$ matrices and their geometric mean centroid respectively.
+Its application to $\pca$ of second order moments raises three major
+open issues along the K-means algorithm iterations:
+\begin{itemize}
+\item[$\bullet$] computing, if it exists, the principal logarithm of
+  an orthogonal but not $\odd$ symmetric matrix with possibly multiple
+  $-1$ eigenvalue (the remaining eigenvalues being complex conjugates or $+1$),
+\item[$\bullet$] retrieving a piecewise quasi-geodesic path between
+  two points on the $\stiefel(n,p)$ manifold minimizing the sum of
+  the length of each quasi-geodesic piece,
+\item[$\bullet$] minimizing the sum of the squared
+  Riemannian distances to a set of matrices in $\ltrilie^+(n)$
+  constrained by two semi-definite positiveness constraints. 
+\end{itemize}
+A minor numerical issue concerns the Weingarten map
+\cite{10.1007/978-3-642-40020-9_39}
+involved in computing the hessian; more precisely,  does exist a fast
+and reliable approximation of series in \hyautoref{app:logderivative}? If true, it could
+favorably replace the direct computing of second order covariant
+differential in Stiefel manifold by escaping from the Kronecker products.
+
+All three major issues are serious obstructions to an actual $\pca$ of second order
+statistics clustering which is aimed at.
+
+
+
+%%% \bibliographystyle{plainnat}%%ksfh_nat}%%[99]%%[99]%{alpha}&abbrv&plainnat
+\bibliographystyle{abbrvnat}
+\bibliography{Stiefelclustering}
+\newpage
+\appendix
+\section{Orthonormal complement}\hylabel{sec:storthocomp}
+The orthonormal complement of $S\in\stiefel(n,p)$ follows from the
+polar factorization (using $\svd$) into a
+Stiefel element times a symmetric definite positive matrix below
+\begin{align*}
+  X=&I_n-SS\transp,\quad Z=\colspace(X)\\
+  Z=&U\Sigma V\transp=(UV\transp)(V\Sigma V\transp),\quad (\text{singular values } \Sigma)\\
+  S_{\perp}=&UV\transp\in \stiefel(n,n-p)\\
+  H=&V\Sigma V\transp\in\spdlie(n-p)
+\end{align*}
+since $S_{\perp}\transp S_{\perp}=I_{n-p}$ and $S\transp X=S\transp-(S\transp S)S\transp=0$, so that
+$S\transp S_{\perp}=0$.
+Notice that $(SS\transp)S_{\perp}=0$ and $(SS\transp)S=S$ show that
+$(SS\transp)$
+has eigenvalues $0$ and $1$ with multiplicites $n-p$ and $p$.
+On the other hand, let $X,S\in\stiefel(n,p)$ then
+both $X\transp S$ and $XS\transp$ are square, $p\times p$ and $n\times
+n$ respectively; however, they are not symmetric which means they have
+$p$ real or conjugate eigenvalues since they are full rank (in
+particular $XS\transp$ has zero eigenvalue with multiplicity $n-p$).
+\section{Matrix exponential and logarithm differentials}
+\begin{property}[Matrix exponential derivative]\hylabel{app:expderivative}
+Let the series $f_r(z)=\sum_{n\geq
+  0}\frac{z^n}{(n+1)!}=\frac{\exp(z)-1}{z}$ and $f_l(z)=f_r(-z)$,
+standing for
+right and left factor, in particular
+$f_l(z)=\sum_{n\geq
+  0}\frac{(-1)^n z^n}{(n+1)!}=\frac{1-\exp(-z)}{z}$, then
+\begin{align*}
+\partial_t\exp(A(t)) =&f_r(\adjoint_A)(\partial_tA)\exp(A(t))=\exp(A(t))f_l(\adjoint_A)(\partial_tA)\\
+\partial_t\exp(-A(t)) =&-\exp(-A(t))f_l(-\adjoint_A)(\partial_tA)=-f_r(-\adjoint_A))(\partial_tA)\exp(-A(t))
+\end{align*}
+ \end{property}
+\begin{proof}
+Let $B(s,t)=\partial_t\exp(sA(t)) \exp(-sA(t))$ then its Taylor
+expansion at $s=0$ is $B(s,t)=\sum_{n\geq
+  0}\frac{\partial_{s^n}B\lvert_{ s=0}}{n!}$
+\begin{align*}
+  \partial_sB=&\partial_t(\partial_s\exp(sA(t)))\exp(-sA(t))+\partial_t\exp(sA(t))\partial_s\exp(-sA(t))\\
+=&\partial_t(A(t)\exp(sA(t)))\exp(-sA(t))-\partial_t\exp(sA(t))\exp(-sA(t))A(t)\\
+  =&\partial_tA(t)+A(t)B-BA(t)=\partial_tA(t)+\commutator{A(t)}{B}\\
+  \partial_{s^2}B=&\commutator{A(t)}{\partial_sB}=\adjoint_A(\partial_sB)\\
+  \partial_{s^3}B=&\commutator{A(t)}{\partial_{s^2}B}=(\adjoint_A)^2(\partial_sB)\\
+  \partial_{s^n}B=&(\adjoint_A)^{n-1}(\partial_sB)
+\end{align*}
+Let $C(s,t)=\exp(-sA(t))\partial_t\exp(sA(t)) $
+\begin{align*}
+  \partial_sC=&-A(t)C+\exp(-sA(t))\partial_t(\partial_s\exp(sA(t)))\\%
+=&-A(t)C+\exp(-sA(t))\partial_t(\exp(sA(t))A(t))\\%
+  =&-A(t)C+CA(t)+\partial_tA(t)=\partial_tA(t)-\commutator{A(t)}{C}\\%
+  \partial_{s^2}C=&-\commutator{A(t)}{\partial_sC}\\
+  \partial_{s^3}C=&-\commutator{A(t)}{\partial_{s^2}C}\\
+  \partial_{s^n}C=&-\commutator{A(t)}{\partial_{s^{n-1}}C}
+\end{align*}
+since $B(0,t)=C(0,t)=0$ and $\partial_sB\lvert_{s=0}=\partial_sC\lvert_{s=0}\partial_t A$, we get
+\begin{align*}
+\partial_t\exp(A(t))\exp(-sA(t)) =B(1,s)=\sum_{n\geq 1}\frac{(\adjoint_A)^{n-1}(\partial_tA)}{n!}=f_r(\adjoint_A)(\partial_tA)\\
+\exp(-A(t))\partial_t\exp(A(t)) =C(1,s)=\sum_{n\geq 1}\frac{(-\adjoint_A)^{n-1}(\partial_tA)}{n!}=f_l(\adjoint_A)(\partial_tA)
+\end{align*}
+Similarly, let $B(s,t)=\exp(sA(t))\partial_t \exp(-sA(t))$ 
+\begin{align*}
+  \partial_sB=&A(t)\exp(sA(t))\partial_t \exp(-sA(t))
+                +\exp(sA(t))\partial_t(\partial_s(\exp(-sA(t)))\\%%
+  =&A(t)B
+  -\exp(sA(t))\partial_t(\exp(-sA(t))A(t))\\%%
+  =&A(t)B-BA(t)-\partial_tA(t)=-\partial_tA(t)+\commutator{A(t)}{B}\\%%
+  \partial_{s^2}B=&\commutator{A(t)}{\partial_sB}=\adjoint_A(\partial_sB)\\
+  \partial_{s^3}B=&\commutator{A(t)}{\partial_{s^2}B}=(\adjoint_A)^2(\partial_sB)\\
+  \partial_{s^n}B=&(\adjoint_A)^{n-1}(\partial_sB)
+\end{align*}
+let $C(s,t)=\partial_t \exp(-sA(t))\exp(sA(t))$
+\begin{align*}
+  \partial_sC=&\partial_t (\partial_s(\exp(-sA(t))))\exp(sA(t))+\partial_t \exp(-sA(t))\partial_s\exp(sA(t))\\%%
+  =&-\partial_t(A(t)\exp(-sA(t)))\exp(sA(t)+CA(t)\\%%
+  =&-\partial_tA(t)-A(t)C+CA(t)=-\partial_tA(t)-\commutator{A(t)}{C}\\
+  \partial_{s^2}C=&-\commutator{A(t)}{\partial_sC}\\
+  \partial_{s^3}C=&-\commutator{A(t)}{\partial_{s^2}C}\\
+  \partial_{s^n}C=&-\commutator{A(t)}{\partial_{s^{n-1}}C}
+\end{align*}
+since $B(0,t)=C(0,t)=0$ and $\partial_sB\lvert_{s=0}=\partial_sC\lvert_{s=0}=-\partial_t A$, we get
+\begin{align*}
+\exp(A(t))\partial_t\exp(-A(t)) =B(1,s)=-\sum_{n\geq
+  1}\frac{(\adjoint_A)^{n-1}(\partial_tA)}{n!}
+%% =-f_r(\adjoint_A)(\partial_tA)=-f_l(-\adjoint_A)(\partial_tA)
+  \\
+  \partial_t\exp(-A(t))\exp(A(t)=C(1,s)=-\sum_{n\geq
+  1}\frac{(-\adjoint_A)^{n-1}(\partial_tA)}{n!}
+%%  =-f_l(\adjoint_A)(\partial_tA)
+%% =-f_r(-\adjoint_A)(\partial_tA)
+ \end{align*}
+
+\end{proof}
+
+\begin{property}[Matrix logarithm]\hylabel{app:logderivative}
+Let the series $\bar f_r(z)=\sum_{n\geq
+  0}\frac{(1-\exp(z))^n}{(n+1)}=\frac{z}{\exp(z)-1}$ and $\bar f_l(z)=\bar f_r(-z)$,
+standing for
+right and left factor, in particular
+$\bar f_l(z)=\sum_{n\geq
+  0}\frac{(1-\exp(-z))^n}{(n+1)}=\frac{z}{1-\exp(-z)}$, then
+\begin{align*}
+\partial_t\log(A(t)) =&\bar f_r(\adjoint_{\log(A)})(\partial_tA
+                        A\inv),\quad \norm{A-I}<1\\
+\partial_t\log(A(t)) =&\bar f_l(\adjoint_{\log(A)})(A\inv\partial_tA),\quad \norm{A-I}<1
+\end{align*}
+ \end{property}
+\begin{proof}
+  From \hyautoref{app:expderivative}, we get at $A=\log(B)$
+\begin{align*}
+\partial_t\exp(\log(B))=&f_r(\adjoint_{\log(A)})(\partial_t\log(B))\exp(\log(B))\\
+f_r(\adjoint_{\log(A)})(\partial_t\log(B))=&\partial_tB B\inv\\
+\partial_t\log(B)=& \bar f_r(\adjoint_{\log(A)})(\partial_tB B\inv)
+\end{align*}
+where $\bar f_r$ is the compositional inverse of $f_r$,
+$\norm{B-I}<1$ for some norm, so that $\exp(\log(B))=B$ is valid and
+$B$ has no zero eigenvalue to be invertible. 
+Since the
+series of a convolution product is the product of the series we get 
+\begin{align*}
+\bar f_r(z)=&\frac{\mathbf{1}(z)}{f_r(z)}=\frac{z}{\exp(z)-1},\quad \abs{1-z}<1\\
+\bar f_r(u)=&\frac{\log(u)}{u-1}=\sum_{n\geq 0}(-1)^n\frac1{n+1}(u-1)^n\\
+  \bar f_r(z)=&\sum_{n\geq 0}(-1)^n\frac1{n+1}(\exp(z)-1)^n=\sum_{n\geq 0}\frac1{n+1}(1-\exp(z))^n
+\end{align*}
+% Notice that for the adjoint series, we get
+% \begin{align*}
+% \bar f_r(\adjoint_{\log(B)})=\sum_{n\geq 0}\frac1{n+1}(I-\adjoint_A)^n
+% \end{align*}
+Similarly,
+\begin{align*}
+B\inv \partial_t B =&f_l(\adjoint_{\log(B)})(\partial_t\log(B))\\
+  \partial_t\log(B)=&\bar f_l(\adjoint_{\log(B)})(B\inv \partial_tB)
+\end{align*}
+under the same conditions  $\norm{B-I}<1$ and no zero eigenvalue for
+$B$, together with $\bar f_l(z)=\bar f_r(-z)$
+\end{proof}
+%%$\ltrilie(n)$, $\ltrigroup$ $\llcorner(X)+\diag(X),Y\urcorner,
+%%Y\rceil, \lfloor X\setminus$
+\end{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
