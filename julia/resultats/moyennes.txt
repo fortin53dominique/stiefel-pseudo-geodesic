@@ -2,31 +2,63 @@
 === M1. Moyenne euclidienne ME vs riemannienne MR : d_R(ME,MR) / dispersion, excès d'objectif croisé, coût
     dispersion = (Σ w_l d_R²(MR, X_l))^½ ; F_R, F_E = ½ Σ w_l d² (distance riemannienne, Frobenius) ; médianes sur 20 tirages de 10 points
 -- Stiefel : ME = polar(Σ w_l S_l) ; MR = Karcher (canonique : draft ; euclidienne : choix d'E8)
-St(6,4) σ=0.2 canonique            | disp 0.166 | d(ME,MR)/disp méd 1.51e-02 max 3.06e-02 | F_R(ME)/F_R(MR)−1 méd 2.3e-04 max 9.3e-04 | F_E(MR)/F_E(ME)−1 méd 1.9e-04 | it.  4.0 | t_R    4.07 ms, t_E 0.028 ms
-St(6,4) σ=0.2 euclidienne          | disp 0.182 | d(ME,MR)/disp méd 1.48e-03 max 8.79e-03 | F_R(ME)/F_R(MR)−1 méd 2.2e-06 max 7.7e-05 | F_E(MR)/F_E(ME)−1 méd 2.2e-06 | it.  3.0 | t_R   17.09 ms, t_E 0.028 ms
-St(6,4) σ=0.5 canonique            | disp 0.494 | d(ME,MR)/disp méd 4.12e-02 max 9.02e-02 | F_R(ME)/F_R(MR)−1 méd 1.7e-03 max 7.9e-03 | F_E(MR)/F_E(ME)−1 méd 1.4e-03 | it.  6.0 | t_R    9.48 ms, t_E 0.030 ms
-St(6,4) σ=0.5 euclidienne          | disp 0.551 | d(ME,MR)/disp méd 1.11e-02 max 3.82e-02 | F_R(ME)/F_R(MR)−1 méd 1.2e-04 max 1.4e-03 | F_E(MR)/F_E(ME)−1 méd 1.2e-04 | it.  5.0 | t_R   36.74 ms, t_E 0.030 ms
-St(6,4) σ=0.8 canonique            | disp 0.614 | d(ME,MR)/disp méd 6.91e-02 max 1.52e-01 | F_R(ME)/F_R(MR)−1 méd 4.6e-03 max 2.2e-02 | F_E(MR)/F_E(ME)−1 méd 4.0e-03 | it.  8.0 | t_R   13.98 ms, t_E 0.030 ms
-St(6,4) σ=0.8 euclidienne          | disp 0.702 | d(ME,MR)/disp méd 2.51e-02 max 1.05e-01 | F_R(ME)/F_R(MR)−1 méd 6.6e-04 max 1.1e-02 | F_E(MR)/F_E(ME)−1 méd 6.6e-04 | it.  7.0 | t_R   44.29 ms, t_E 0.030 ms
-St(6,4) σ=1.1 canonique            | disp 1.044 | d(ME,MR)/disp méd 1.18e-01 max 2.93e-01 | F_R(ME)/F_R(MR)−1 méd 1.3e-02 max 7.4e-02 | F_E(MR)/F_E(ME)−1 méd 1.1e-02 | it. 14.5 | t_R   25.71 ms, t_E 0.030 ms
-St(6,4) σ=1.1 euclidienne          | disp 1.152 | d(ME,MR)/disp méd 5.98e-02 max 1.79e-01 | F_R(ME)/F_R(MR)−1 méd 3.5e-03 max 2.9e-02 | F_E(MR)/F_E(ME)−1 méd 3.0e-03 | it. 10.5 | t_R   77.94 ms, t_E 0.030 ms
-St(10,6) σ=0.2 canonique           | disp 0.150 | d(ME,MR)/disp méd 9.84e-03 max 2.56e-02 | F_R(ME)/F_R(MR)−1 méd 9.7e-05 max 6.5e-04 | F_E(MR)/F_E(ME)−1 méd 7.9e-05 | it.  3.0 | t_R    6.06 ms, t_E 0.043 ms
-St(10,6) σ=0.2 euclidienne         | disp 0.166 | d(ME,MR)/disp méd 1.03e-03 max 2.40e-03 | F_R(ME)/F_R(MR)−1 méd 1.1e-06 max 5.8e-06 | F_E(MR)/F_E(ME)−1 méd 1.1e-06 | it.  2.5 | t_R   73.49 ms, t_E 0.043 ms
-St(10,6) σ=0.5 canonique           | disp 0.482 | d(ME,MR)/disp méd 3.87e-02 max 9.96e-02 | F_R(ME)/F_R(MR)−1 méd 1.5e-03 max 9.6e-03 | F_E(MR)/F_E(ME)−1 méd 1.2e-03 | it.  6.0 | t_R   15.10 ms, t_E 0.041 ms
-St(10,6) σ=0.5 euclidienne         | disp 0.534 | d(ME,MR)/disp méd 9.98e-03 max 2.69e-02 | F_R(ME)/F_R(MR)−1 méd 9.9e-05 max 7.2e-04 | F_E(MR)/F_E(ME)−1 méd 9.8e-05 | it.  5.0 | t_R  126.92 ms, t_E 0.041 ms
-St(10,6) σ=0.8 canonique           | disp 0.670 | d(ME,MR)/disp méd 5.92e-02 max 8.52e-02 | F_R(ME)/F_R(MR)−1 méd 3.4e-03 max 6.7e-03 | F_E(MR)/F_E(ME)−1 méd 2.8e-03 | it.  8.0 | t_R   22.13 ms, t_E 0.043 ms
-St(10,6) σ=0.8 euclidienne         | disp 0.743 | d(ME,MR)/disp méd 2.14e-02 max 3.78e-02 | F_R(ME)/F_R(MR)−1 méd 4.5e-04 max 1.4e-03 | F_E(MR)/F_E(ME)−1 méd 4.3e-04 | it.  6.0 | t_R  193.81 ms, t_E 0.043 ms
-St(10,6) σ=1.1 canonique           | disp 0.758 | d(ME,MR)/disp méd 5.49e-02 max 4.38e-01 | F_R(ME)/F_R(MR)−1 méd 2.9e-03 max 4.7e-02 | F_E(MR)/F_E(ME)−1 méd 2.5e-03 | it.  9.0 | t_R   26.89 ms, t_E 0.044 ms
-St(10,6) σ=1.1 euclidienne         | disp 0.834 | d(ME,MR)/disp méd 1.95e-02 max 1.12e-01 | F_R(ME)/F_R(MR)−1 méd 3.8e-04 max 1.2e-02 | F_E(MR)/F_E(ME)−1 méd 3.7e-04 | it.  6.5 | t_R  190.81 ms, t_E 0.044 ms
+St(6,4) σ=0.2 canonique            | disp 0.166 | d(ME,MR)/disp méd 1.51e-02 max 3.06e-02 | F_R(ME)/F_R(MR)−1 méd 2.3e-04 max 9.3e-04 | F_E(MR)/F_E(ME)−1 méd 1.9e-04 | it.  4.0 | t_R    3.81 ms, t_E 0.028 ms
+St(6,4) σ=0.2 euclidienne          | disp 0.182 | d(ME,MR)/disp méd 1.48e-03 max 8.79e-03 | F_R(ME)/F_R(MR)−1 méd 2.2e-06 max 7.7e-05 | F_E(MR)/F_E(ME)−1 méd 2.2e-06 | it.  3.0 | t_R   16.86 ms, t_E 0.028 ms
+St(6,4) σ=0.5 canonique            | disp 0.494 | d(ME,MR)/disp méd 4.12e-02 max 9.02e-02 | F_R(ME)/F_R(MR)−1 méd 1.7e-03 max 7.9e-03 | F_E(MR)/F_E(ME)−1 méd 1.4e-03 | it.  6.0 | t_R    7.88 ms, t_E 0.031 ms
+St(6,4) σ=0.5 euclidienne          | disp 0.551 | d(ME,MR)/disp méd 1.11e-02 max 3.82e-02 | F_R(ME)/F_R(MR)−1 méd 1.2e-04 max 1.4e-03 | F_E(MR)/F_E(ME)−1 méd 1.2e-04 | it.  5.0 | t_R   30.60 ms, t_E 0.031 ms
+St(6,4) σ=0.8 canonique            | disp 0.614 | d(ME,MR)/disp méd 6.91e-02 max 1.52e-01 | F_R(ME)/F_R(MR)−1 méd 4.6e-03 max 2.2e-02 | F_E(MR)/F_E(ME)−1 méd 4.0e-03 | it.  8.0 | t_R   12.98 ms, t_E 0.030 ms
+St(6,4) σ=0.8 euclidienne          | disp 0.702 | d(ME,MR)/disp méd 2.51e-02 max 1.05e-01 | F_R(ME)/F_R(MR)−1 méd 6.6e-04 max 1.1e-02 | F_E(MR)/F_E(ME)−1 méd 6.6e-04 | it.  7.0 | t_R   44.51 ms, t_E 0.030 ms
+St(6,4) σ=1.1 canonique            | disp 1.044 | d(ME,MR)/disp méd 1.18e-01 max 2.93e-01 | F_R(ME)/F_R(MR)−1 méd 1.3e-02 max 7.4e-02 | F_E(MR)/F_E(ME)−1 méd 1.1e-02 | it. 14.5 | t_R   27.26 ms, t_E 0.031 ms
+St(6,4) σ=1.1 euclidienne          | disp 1.152 | d(ME,MR)/disp méd 5.98e-02 max 1.79e-01 | F_R(ME)/F_R(MR)−1 méd 3.5e-03 max 2.9e-02 | F_E(MR)/F_E(ME)−1 méd 3.0e-03 | it. 10.5 | t_R   76.21 ms, t_E 0.031 ms
+St(10,6) σ=0.2 canonique           | disp 0.150 | d(ME,MR)/disp méd 9.84e-03 max 2.56e-02 | F_R(ME)/F_R(MR)−1 méd 9.7e-05 max 6.5e-04 | F_E(MR)/F_E(ME)−1 méd 7.9e-05 | it.  3.0 | t_R    6.43 ms, t_E 0.042 ms
+St(10,6) σ=0.2 euclidienne         | disp 0.166 | d(ME,MR)/disp méd 1.03e-03 max 2.40e-03 | F_R(ME)/F_R(MR)−1 méd 1.1e-06 max 5.8e-06 | F_E(MR)/F_E(ME)−1 méd 1.1e-06 | it.  2.5 | t_R   61.53 ms, t_E 0.042 ms
+St(10,6) σ=0.5 canonique           | disp 0.482 | d(ME,MR)/disp méd 3.87e-02 max 9.96e-02 | F_R(ME)/F_R(MR)−1 méd 1.5e-03 max 9.6e-03 | F_E(MR)/F_E(ME)−1 méd 1.2e-03 | it.  6.0 | t_R   16.24 ms, t_E 0.045 ms
+St(10,6) σ=0.5 euclidienne         | disp 0.534 | d(ME,MR)/disp méd 9.98e-03 max 2.69e-02 | F_R(ME)/F_R(MR)−1 méd 9.9e-05 max 7.2e-04 | F_E(MR)/F_E(ME)−1 méd 9.8e-05 | it.  5.0 | t_R  140.48 ms, t_E 0.045 ms
+St(10,6) σ=0.8 canonique           | disp 0.670 | d(ME,MR)/disp méd 5.92e-02 max 8.52e-02 | F_R(ME)/F_R(MR)−1 méd 3.4e-03 max 6.7e-03 | F_E(MR)/F_E(ME)−1 méd 2.8e-03 | it.  8.0 | t_R   23.10 ms, t_E 0.043 ms
+St(10,6) σ=0.8 euclidienne         | disp 0.743 | d(ME,MR)/disp méd 2.14e-02 max 3.78e-02 | F_R(ME)/F_R(MR)−1 méd 4.5e-04 max 1.4e-03 | F_E(MR)/F_E(ME)−1 méd 4.3e-04 | it.  6.0 | t_R  185.80 ms, t_E 0.043 ms
+St(10,6) σ=1.1 canonique           | disp 0.758 | d(ME,MR)/disp méd 5.49e-02 max 4.38e-01 | F_R(ME)/F_R(MR)−1 méd 2.9e-03 max 4.7e-02 | F_E(MR)/F_E(ME)−1 méd 2.5e-03 | it.  9.0 | t_R   32.04 ms, t_E 0.045 ms
+St(10,6) σ=1.1 euclidienne         | disp 0.834 | d(ME,MR)/disp méd 1.95e-02 max 1.12e-01 | F_R(ME)/F_R(MR)−1 méd 3.8e-04 max 1.2e-02 | F_E(MR)/F_E(ME)−1 méd 3.7e-04 | it.  6.5 | t_R  224.26 ms, t_E 0.045 ms
 -- SPD : ME = A = Σ w_l P_l ; MR = Karcher affine-invariant (initialisé en A)
-SPD(6) σ=0.2                       | disp 0.162 | d(ME,MR)/disp méd 3.81e-02 max 7.24e-02 | F_R(ME)/F_R(MR)−1 méd 1.5e-03 max 5.2e-03 | F_E(MR)/F_E(ME)−1 méd 2.1e-03 | it.  4.0 | t_R    0.59 ms, t_E 0.002 ms
-SPD(6) σ=0.5                       | disp 0.380 | d(ME,MR)/disp méd 1.00e-01 max 1.61e-01 | F_R(ME)/F_R(MR)−1 méd 1.0e-02 max 2.6e-02 | F_E(MR)/F_E(ME)−1 méd 1.3e-02 | it.  5.0 | t_R    0.73 ms, t_E 0.002 ms
-SPD(6) σ=1.0                       | disp 0.849 | d(ME,MR)/disp méd 2.09e-01 max 3.41e-01 | F_R(ME)/F_R(MR)−1 méd 4.4e-02 max 1.2e-01 | F_E(MR)/F_E(ME)−1 méd 4.7e-02 | it.  8.5 | t_R    1.38 ms, t_E 0.005 ms
-SPD(6) σ=2.0                       | disp 1.779 | d(ME,MR)/disp méd 4.29e-01 max 6.68e-01 | F_R(ME)/F_R(MR)−1 méd 1.9e-01 max 4.5e-01 | F_E(MR)/F_E(ME)−1 méd 1.2e-01 | it. 16.0 | t_R    2.69 ms, t_E 0.004 ms
-SPD(10) σ=0.2                      | disp 0.173 | d(ME,MR)/disp méd 3.12e-02 max 5.21e-02 | F_R(ME)/F_R(MR)−1 méd 9.7e-04 max 2.7e-03 | F_E(MR)/F_E(ME)−1 méd 1.4e-03 | it.  3.0 | t_R    1.31 ms, t_E 0.006 ms
-SPD(10) σ=0.5                      | disp 0.422 | d(ME,MR)/disp méd 7.39e-02 max 1.29e-01 | F_R(ME)/F_R(MR)−1 méd 5.5e-03 max 1.7e-02 | F_E(MR)/F_E(ME)−1 méd 8.0e-03 | it.  5.0 | t_R    1.33 ms, t_E 0.004 ms
-SPD(10) σ=1.0                      | disp 0.868 | d(ME,MR)/disp méd 1.56e-01 max 2.55e-01 | F_R(ME)/F_R(MR)−1 méd 2.4e-02 max 6.5e-02 | F_E(MR)/F_E(ME)−1 méd 3.2e-02 | it.  7.0 | t_R    1.77 ms, t_E 0.004 ms
-SPD(10) σ=2.0                      | disp 1.715 | d(ME,MR)/disp méd 3.31e-01 max 4.84e-01 | F_R(ME)/F_R(MR)−1 méd 1.1e-01 max 2.4e-01 | F_E(MR)/F_E(ME)−1 méd 8.3e-02 | it. 13.0 | t_R    3.38 ms, t_E 0.004 ms
+SPD(6) σ=0.2                       | disp 0.162 | d(ME,MR)/disp méd 3.81e-02 max 7.24e-02 | F_R(ME)/F_R(MR)−1 méd 1.5e-03 max 5.2e-03 | F_E(MR)/F_E(ME)−1 méd 2.1e-03 | it.  4.0 | t_R    0.60 ms, t_E 0.003 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 1.11e-03 max 3.08e-03 | F_R(MK)/F_R(MR)−1 méd 1.2e-06 max 9.5e-06 | t_K 0.051 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 1.88e-02 max 3.54e-02 | F_R(Mα)/F_R(MR)−1 méd 3.5e-04 max 1.3e-03 | it. méd 19 max 20 | t 0.422 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 5.53e-04 max 1.53e-03 | F_R(Mα)/F_R(MR)−1 méd 3.1e-07 max 2.4e-06 | it. méd 35 max 37 | t 0.713 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 1.87e-02 max 3.49e-02 | F_R(Mα)/F_R(MR)−1 méd 3.5e-04 max 1.2e-03 | it. méd 78 max 81 | t 1.675 ms
+SPD(6) σ=0.5                       | disp 0.380 | d(ME,MR)/disp méd 1.00e-01 max 1.61e-01 | F_R(ME)/F_R(MR)−1 méd 1.0e-02 max 2.6e-02 | F_E(MR)/F_E(ME)−1 méd 1.3e-02 | it.  5.0 | t_R    0.71 ms, t_E 0.002 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 7.37e-03 max 1.72e-02 | F_R(MK)/F_R(MR)−1 méd 5.5e-05 max 3.0e-04 | t_K 0.048 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 4.70e-02 max 8.37e-02 | F_R(Mα)/F_R(MR)−1 méd 2.2e-03 max 7.0e-03 | it. méd 21 max 22 | t 0.415 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 3.72e-03 max 8.27e-03 | F_R(Mα)/F_R(MR)−1 méd 1.4e-05 max 6.9e-05 | it. méd 38 max 41 | t 0.752 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 4.56e-02 max 8.61e-02 | F_R(Mα)/F_R(MR)−1 méd 2.1e-03 max 7.4e-03 | it. méd 86 max 90 | t 1.657 ms
+SPD(6) σ=1.0                       | disp 0.849 | d(ME,MR)/disp méd 2.09e-01 max 3.41e-01 | F_R(ME)/F_R(MR)−1 méd 4.4e-02 max 1.2e-01 | F_E(MR)/F_E(ME)−1 méd 4.7e-02 | it.  8.5 | t_R    1.00 ms, t_E 0.002 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 2.07e-02 max 6.19e-02 | F_R(MK)/F_R(MR)−1 méd 4.4e-04 max 3.8e-03 | t_K 0.046 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 1.06e-01 max 1.55e-01 | F_R(Mα)/F_R(MR)−1 méd 1.1e-02 max 2.4e-02 | it. méd 23 max 26 | t 0.401 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 1.09e-02 max 3.08e-02 | F_R(Mα)/F_R(MR)−1 méd 1.2e-04 max 9.5e-04 | it. méd 42 max 50 | t 0.715 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 1.06e-01 max 1.47e-01 | F_R(Mα)/F_R(MR)−1 méd 1.1e-02 max 2.2e-02 | it. méd 92 max 110 | t 1.868 ms
+SPD(6) σ=2.0                       | disp 1.779 | d(ME,MR)/disp méd 4.29e-01 max 6.68e-01 | F_R(ME)/F_R(MR)−1 méd 1.9e-01 max 4.5e-01 | F_E(MR)/F_E(ME)−1 méd 1.2e-01 | it. 16.0 | t_R    1.69 ms, t_E 0.002 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 7.48e-02 max 2.82e-01 | F_R(MK)/F_R(MR)−1 méd 5.8e-03 max 8.2e-02 | t_K 0.046 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 1.86e-01 max 3.04e-01 | F_R(Mα)/F_R(MR)−1 méd 3.5e-02 max 9.4e-02 | it. méd 29 max 53 | t 0.486 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 3.95e-02 max 1.01e-01 | F_R(Mα)/F_R(MR)−1 méd 1.7e-03 max 1.1e-02 | it. méd 51 max 74 | t 0.879 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 1.82e-01 max 3.03e-01 | F_R(Mα)/F_R(MR)−1 méd 3.3e-02 max 9.4e-02 | it. méd 117 max 133 | t 2.604 ms
+SPD(10) σ=0.2                      | disp 0.173 | d(ME,MR)/disp méd 3.12e-02 max 5.21e-02 | F_R(ME)/F_R(MR)−1 méd 9.7e-04 max 2.7e-03 | F_E(MR)/F_E(ME)−1 méd 1.4e-03 | it.  3.0 | t_R    0.87 ms, t_E 0.003 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 5.75e-04 max 1.76e-03 | F_R(MK)/F_R(MR)−1 méd 3.4e-07 max 3.1e-06 | t_K 0.082 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 1.56e-02 max 2.64e-02 | F_R(Mα)/F_R(MR)−1 méd 2.4e-04 max 7.0e-04 | it. méd 19 max 19 | t 0.552 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 2.87e-04 max 8.83e-04 | F_R(Mα)/F_R(MR)−1 méd 8.4e-08 max 7.8e-07 | it. méd 34 max 36 | t 1.003 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 1.56e-02 max 2.67e-02 | F_R(Mα)/F_R(MR)−1 méd 2.4e-04 max 7.1e-04 | it. méd 76 max 80 | t 3.074 ms
+SPD(10) σ=0.5                      | disp 0.422 | d(ME,MR)/disp méd 7.39e-02 max 1.29e-01 | F_R(ME)/F_R(MR)−1 méd 5.5e-03 max 1.7e-02 | F_E(MR)/F_E(ME)−1 méd 8.0e-03 | it.  5.0 | t_R    1.26 ms, t_E 0.003 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 2.94e-03 max 1.22e-02 | F_R(MK)/F_R(MR)−1 méd 8.7e-06 max 1.5e-04 | t_K 0.079 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 3.66e-02 max 6.02e-02 | F_R(Mα)/F_R(MR)−1 méd 1.3e-03 max 3.6e-03 | it. méd 20 max 21 | t 0.627 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 1.46e-03 max 6.21e-03 | F_R(Mα)/F_R(MR)−1 méd 2.1e-06 max 3.9e-05 | it. méd 37 max 39 | t 1.191 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 3.62e-02 max 5.92e-02 | F_R(Mα)/F_R(MR)−1 méd 1.3e-03 max 3.5e-03 | it. méd 82 max 87 | t 3.359 ms
+SPD(10) σ=1.0                      | disp 0.868 | d(ME,MR)/disp méd 1.56e-01 max 2.55e-01 | F_R(ME)/F_R(MR)−1 méd 2.4e-02 max 6.5e-02 | F_E(MR)/F_E(ME)−1 méd 3.2e-02 | it.  7.0 | t_R    1.94 ms, t_E 0.004 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 2.36e-02 max 5.96e-02 | F_R(MK)/F_R(MR)−1 méd 5.7e-04 max 3.6e-03 | t_K 0.095 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 7.44e-02 max 1.17e-01 | F_R(Mα)/F_R(MR)−1 méd 5.5e-03 max 1.4e-02 | it. méd 22 max 25 | t 0.777 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 1.10e-02 max 2.65e-02 | F_R(Mα)/F_R(MR)−1 méd 1.2e-04 max 7.1e-04 | it. méd 40 max 45 | t 1.493 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 7.44e-02 max 1.25e-01 | F_R(Mα)/F_R(MR)−1 méd 5.6e-03 max 1.6e-02 | it. méd 89 max 99 | t 3.902 ms
+SPD(10) σ=2.0                      | disp 1.715 | d(ME,MR)/disp méd 3.31e-01 max 4.84e-01 | F_R(ME)/F_R(MR)−1 méd 1.1e-01 max 2.4e-01 | F_E(MR)/F_E(ME)−1 méd 8.3e-02 | it. 13.0 | t_R    3.27 ms, t_E 0.004 ms
+   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd 5.40e-02 max 1.56e-01 | F_R(MK)/F_R(MR)−1 méd 3.0e-03 max 2.5e-02 | t_K 0.097 ms
+   LD α=-0.5 : d(Mα,MR)/disp méd 1.38e-01 max 1.99e-01 | F_R(Mα)/F_R(MR)−1 méd 1.9e-02 max 4.0e-02 | it. méd 26 max 32 | t 0.901 ms
+   LD α=+0.0 : d(Mα,MR)/disp méd 2.56e-02 max 6.30e-02 | F_R(Mα)/F_R(MR)−1 méd 7.0e-04 max 4.2e-03 | it. méd 47 max 54 | t 1.730 ms
+   LD α=+0.5 : d(Mα,MR)/disp méd 1.40e-01 max 1.94e-01 | F_R(Mα)/F_R(MR)−1 méd 2.0e-02 max 3.8e-02 | it. méd 105 max 125 | t 4.671 ms
 -- Cholesky : ME = L̄ = Σ w_l L_l ; MR = moyenne log-Cholesky (forme close, Lin 2019)
 L⁺(6) σ=0.2                        | disp 0.178 | d(ME,MR)/disp méd 1.15e-02 max 2.04e-02 | F_R(ME)/F_R(MR)−1 méd 1.3e-04 max 4.2e-04 | F_E(MR)/F_E(ME)−1 méd 1.1e-04 | it.  0.0 | t_R    0.00 ms, t_E 0.002 ms
 L⁺(6) σ=0.5                        | disp 0.415 | d(ME,MR)/disp méd 3.16e-02 max 8.04e-02 | F_R(ME)/F_R(MR)−1 méd 1.0e-03 max 6.5e-03 | F_E(MR)/F_E(ME)−1 méd 1.2e-03 | it.  0.0 | t_R    0.00 ms, t_E 0.002 ms
@@ -41,13 +73,45 @@ L⁺(10) σ=2.0                       | disp 1.698 | d(ME,MR)/disp méd 5.41e-02
     A arithmétique, H harmonique ; G = Karcher affine-invariant ; L̄L̄ᵀ = Cholesky euclidienne ; MM ᵀ = log-Cholesky
     violations de M ⪯ A / H ⪯ M sur 20 tirages ; écart max |log det M − Σ w_l log det P_l| (moyenne géométrique des déterminants)
 SPD( 6) σ=0.2 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-8.4e-15, +6.7e-15] | L̄L̄ᵀ : M⋠A  0/20, H⋠M 13/20, log det M − géo ∈ [+4.0e-04, +5.6e-03] | MMᵀ : M⋠A  0/20, H⋠M 18/20, log det M − géo ∈ [-8.9e-16, +6.2e-16] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-5.0e-04, +1.7e-04]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.6e-02, -1.6e-03]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-8.5e-05, +2.5e-04]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+1.6e-03, +1.6e-02]
 SPD( 6) σ=0.5 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-4.4e-15, +9.1e-15] | L̄L̄ᵀ : M⋠A  0/20, H⋠M  8/20, log det M − géo ∈ [+4.4e-03, +3.9e-02] | MMᵀ : M⋠A  0/20, H⋠M 15/20, log det M − géo ∈ [-4.4e-15, +3.6e-15] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-7.1e-03, +2.9e-03]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.5e-01, -1.5e-02]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.4e-03, +3.5e-03]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+1.4e-02, +1.5e-01]
 SPD( 6) σ=1.0 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-6.4e-15, +6.2e-15] | L̄L̄ᵀ : M⋠A  0/20, H⋠M 11/20, log det M − géo ∈ [+2.1e-02, +3.5e-01] | MMᵀ : M⋠A  0/20, H⋠M 17/20, log det M − géo ∈ [-1.3e-15, +1.8e-15] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.9e-01, +1.1e-01]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-6.0e-01, -6.7e-02]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-4.9e-02, +1.1e-01]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+6.8e-02, +6.5e-01]
 SPD( 6) σ=2.0 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-9.5e-15, +1.1e-14] | L̄L̄ᵀ : M⋠A  0/20, H⋠M 11/20, log det M − géo ∈ [+2.8e-02, +7.4e-01] | MMᵀ : M⋠A  0/20, H⋠M 17/20, log det M − géo ∈ [-1.3e-14, +1.7e-14] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.6e-01, +4.0e-01]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.5e+00, -1.2e-01]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-9.5e-02, +4.4e-02]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+1.3e-01, +1.3e+00]
 SPD(10) σ=0.2 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-9.7e-15, +1.0e-14] | L̄L̄ᵀ : M⋠A  0/20, H⋠M 19/20, log det M − géo ∈ [+3.9e-04, +5.2e-03] | MMᵀ : M⋠A  0/20, H⋠M 20/20, log det M − géo ∈ [-1.8e-15, +3.1e-15] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.5e-04, +1.6e-04]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-2.7e-02, -2.9e-03]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-8.2e-05, +7.3e-05]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+2.9e-03, +2.7e-02]
 SPD(10) σ=0.5 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.2e-14, +8.9e-15] | L̄L̄ᵀ : M⋠A  0/20, H⋠M 20/20, log det M − géo ∈ [+1.8e-03, +2.3e-02] | MMᵀ : M⋠A  0/20, H⋠M 20/20, log det M − géo ∈ [-3.6e-15, +1.8e-15] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-5.3e-03, +2.2e-03]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.1e-01, -2.0e-02]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.1e-03, +2.6e-03]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+2.0e-02, +1.1e-01]
 SPD(10) σ=1.0 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-8.4e-15, +1.3e-14] | L̄L̄ᵀ : M⋠A  0/20, H⋠M 19/20, log det M − géo ∈ [+1.1e-02, +1.2e-01] | MMᵀ : M⋠A  0/20, H⋠M 20/20, log det M − géo ∈ [-3.1e-15, +2.2e-15] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-2.8e-02, +3.6e-02]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-6.3e-01, -8.3e-02]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.8e-02, +9.5e-03]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+8.2e-02, +6.2e-01]
 SPD(10) σ=2.0 | G : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.2e-14, +5.3e-15] | L̄L̄ᵀ : M⋠A  0/20, H⋠M 17/20, log det M − géo ∈ [+3.8e-02, +4.3e-01] | MMᵀ : M⋠A  1/20, H⋠M 19/20, log det M − géo ∈ [-3.1e-15, +2.7e-15] | 
+   KL_s : A#H : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.3e-01, +9.9e-02]
+   LD α=-0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-1.7e+00, -2.0e-01]
+   LD α=+0.0 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [-5.8e-02, +3.4e-02]
+   LD α=+0.5 : M⋠A  0/20, H⋠M  0/20, log det M − géo ∈ [+2.0e-01, +1.7e+00]
 
 === M3. Diagramme du draft : SPD(n) → (Λ, Q ∈ St(n,p)) → moyennes → λ_τ⁻¹, comparé à la moyenne G dans SPD(n)
     Λ_τ = moyenne géométrique pondérée des valeurs propres (composante par composante) ; Q_τ = moyenne de Stiefel des p premiers
@@ -83,19 +147,63 @@ St(10,6) σ=1.1 | σ(S̄) : min méd 0.846 [plus petit 0.768], max méd 0.960 | 
    des spectres des P_l (arithmétique λ_a, géométrique λ_g du draft, harmonique λ_h) ; écarts en max_i |log λ_i(M) − log λ_i(réf)|.
    Weyl : λ_i(H) ≤ λ_i(M) ≤ λ_i(A) pour tout i (plus faible que Loewner) ; L⁺ : λ(L) = diag(L), diag(L̄) = moy. arithm. ≥ diag(M) = moy. géom.
 SPD( 6) σ=0.2 | écart à λ(G) méd : A 0.004, L̄L̄ᵀ 0.002, MMᵀ 0.002, H 0.004, | écart à λ_g méd : A 0.014, G 0.013, L̄L̄ᵀ 0.013, MMᵀ 0.012, H 0.014, | λ(A) vs λ_a 0.013, λ(H) vs λ_h 0.014 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 0/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.000
+   KL_s : A#H : écart à λ(G) méd 0.0001 max 0.0005, écart à λ_g méd 0.012, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.0018 max 0.0057, écart à λ_g méd 0.014, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0000 max 0.0002, écart à λ_g méd 0.013, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.0018 max 0.0055, écart à λ_g méd 0.013, Weyl violé 0/20
 SPD( 6) σ=0.5 | écart à λ(G) méd : A 0.023, L̄L̄ᵀ 0.011, MMᵀ 0.011, H 0.023, | écart à λ_g méd : A 0.047, G 0.047, L̄L̄ᵀ 0.042, MMᵀ 0.043, H 0.064, | λ(A) vs λ_a 0.043, λ(H) vs λ_h 0.058 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 2/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.002
+   KL_s : A#H : écart à λ(G) méd 0.0009 max 0.0027, écart à λ_g méd 0.047, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.0116 max 0.0275, écart à λ_g méd 0.054, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0004 max 0.0014, écart à λ_g méd 0.047, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.0114 max 0.0273, écart à λ_g méd 0.040, Weyl violé 0/20
 SPD( 6) σ=1.0 | écart à λ(G) méd : A 0.132, L̄L̄ᵀ 0.047, MMᵀ 0.048, H 0.111, | écart à λ_g méd : A 0.230, G 0.173, L̄L̄ᵀ 0.148, MMᵀ 0.138, H 0.235, | λ(A) vs λ_a 0.212, λ(H) vs λ_h 0.200 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 1/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.010
+   KL_s : A#H : écart à λ(G) méd 0.0107 max 0.0553, écart à λ_g méd 0.170, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.0605 max 0.1262, écart à λ_g méd 0.185, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0052 max 0.0260, écart à λ_g méd 0.179, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.0595 max 0.1351, écart à λ_g méd 0.197, Weyl violé 0/20
 SPD( 6) σ=2.0 | écart à λ(G) méd : A 0.272, L̄L̄ᵀ 0.104, MMᵀ 0.089, H 0.262, | écart à λ_g méd : A 0.467, G 0.334, L̄L̄ᵀ 0.244, MMᵀ 0.227, H 0.409, | λ(A) vs λ_a 0.392, λ(H) vs λ_h 0.361 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 1/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.022
+   KL_s : A#H : écart à λ(G) méd 0.0469 max 0.2333, écart à λ_g méd 0.332, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.1191 max 0.4406, écart à λ_g méd 0.345, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0166 max 0.1275, écart à λ_g méd 0.332, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.1143 max 0.3809, écart à λ_g méd 0.380, Weyl violé 0/20
 SPD(10) σ=0.2 | écart à λ(G) méd : A 0.002, L̄L̄ᵀ 0.001, MMᵀ 0.001, H 0.002, | écart à λ_g méd : A 0.008, G 0.008, L̄L̄ᵀ 0.008, MMᵀ 0.008, H 0.011, | λ(A) vs λ_a 0.008, λ(H) vs λ_h 0.010 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 1/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.000
+   KL_s : A#H : écart à λ(G) méd 0.0000 max 0.0002, écart à λ_g méd 0.008, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.0011 max 0.0021, écart à λ_g méd 0.009, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0000 max 0.0001, écart à λ_g méd 0.008, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.0011 max 0.0021, écart à λ_g méd 0.008, Weyl violé 0/20
 SPD(10) σ=0.5 | écart à λ(G) méd : A 0.015, L̄L̄ᵀ 0.008, MMᵀ 0.007, H 0.015, | écart à λ_g méd : A 0.046, G 0.039, L̄L̄ᵀ 0.038, MMᵀ 0.037, H 0.050, | λ(A) vs λ_a 0.044, λ(H) vs λ_h 0.042 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 0/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.001
+   KL_s : A#H : écart à λ(G) méd 0.0006 max 0.0033, écart à λ_g méd 0.038, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.0075 max 0.0146, écart à λ_g méd 0.042, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0003 max 0.0016, écart à λ_g méd 0.040, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.0075 max 0.0148, écart à λ_g méd 0.042, Weyl violé 0/20
 SPD(10) σ=1.0 | écart à λ(G) méd : A 0.045, L̄L̄ᵀ 0.023, MMᵀ 0.023, H 0.049, | écart à λ_g méd : A 0.124, G 0.099, L̄L̄ᵀ 0.097, MMᵀ 0.094, H 0.118, | λ(A) vs λ_a 0.119, λ(H) vs λ_h 0.111 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 2/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.004
+   KL_s : A#H : écart à λ(G) méd 0.0023 max 0.0196, écart à λ_g méd 0.099, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.0222 max 0.0743, écart à λ_g méd 0.103, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0012 max 0.0096, écart à λ_g méd 0.099, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.0221 max 0.0729, écart à λ_g méd 0.111, Weyl violé 0/20
 SPD(10) σ=2.0 | écart à λ(G) méd : A 0.201, L̄L̄ᵀ 0.087, MMᵀ 0.089, H 0.193, | écart à λ_g méd : A 0.407, G 0.289, L̄L̄ᵀ 0.259, MMᵀ 0.263, H 0.418, | λ(A) vs λ_a 0.347, λ(H) vs λ_h 0.376 | Weyl violé : L̄L̄ᵀ 0/20, MMᵀ 1/20 | L⁺ : log diag(L̄) − log diag(M) max méd 0.017
+   KL_s : A#H : écart à λ(G) méd 0.0181 max 0.1379, écart à λ_g méd 0.287, Weyl violé 0/20
+   LD α=-0.5 : écart à λ(G) méd 0.0825 max 0.3455, écart à λ_g méd 0.346, Weyl violé 0/20
+   LD α=+0.0 : écart à λ(G) méd 0.0081 max 0.0744, écart à λ_g méd 0.296, Weyl violé 0/20
+   LD α=+0.5 : écart à λ(G) méd 0.0897 max 0.3998, écart à λ_g méd 0.324, Weyl violé 0/20
 
 === M6. Développement au second ordre de A, H, L̄L̄ᵀ, MMᵀ, G autour de L̄L̄ᵀ (Z_l = L̄⁻¹(L_l − L̄) d'ordre ε)
 -- (a) erreur relative entre la différence exacte et le terme d'ordre 2 (doit décroître comme ε)
 ε=1e-01 : A−H 1.1e-01 | A−L̄L̄ᵀ 3.6e-14 | L̄L̄ᵀ−H 1.2e-01 | MMᵀ−H 1.2e-01 | A−MMᵀ 1.4e-02 | G−(A+H)/2 rapporté à ‖A−H‖ 1.8e-02
+   KL_s : ‖A#H − G‖ / ‖A − H‖ = 1.3e-02
+   LD α=-0.5 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 1.8e-02
+   LD α=+0.0 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 2.3e-02
+   LD α=+0.5 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 1.6e-02
 ε=1e-02 : A−H 7.6e-03 | A−L̄L̄ᵀ 2.2e-12 | L̄L̄ᵀ−H 7.8e-03 | MMᵀ−H 7.8e-03 | A−MMᵀ 1.7e-03 | G−(A+H)/2 rapporté à ‖A−H‖ 1.6e-03
+   KL_s : ‖A#H − G‖ / ‖A − H‖ = 1.5e-03
+   LD α=-0.5 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 1.8e-03
+   LD α=+0.0 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 2.4e-03
+   LD α=+0.5 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 1.8e-03
 ε=1e-03 : A−H 7.0e-04 | A−L̄L̄ᵀ 3.0e-10 | L̄L̄ᵀ−H 7.2e-04 | MMᵀ−H 7.2e-04 | A−MMᵀ 1.8e-04 | G−(A+H)/2 rapporté à ‖A−H‖ 1.6e-04
+   KL_s : ‖A#H − G‖ / ‖A − H‖ = 1.6e-04
+   LD α=-0.5 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 1.8e-04
+   LD α=+0.0 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 2.3e-04
+   LD α=+0.5 : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = 1.8e-04
 -- (b) violations de H ⪯ M prédites par le signe de λ_min(B) et λ_min(B − W − Wᵀ) (données SPD, L_l = chol(P_l), 20 tirages)
 n= 6 σ=0.05 : H⋠L̄L̄ᵀ 14 (prédites 14, accord 20/20) | H⋠MMᵀ 18 (prédites 18, accord 20/20) | E[ZZᵀ]+W+Wᵀ non ⪰ 0 : 0/20
 n= 6 σ=0.20 : H⋠L̄L̄ᵀ 13 (prédites 12, accord 19/20) | H⋠MMᵀ 18 (prédites 18, accord 20/20) | E[ZZᵀ]+W+Wᵀ non ⪰ 0 : 0/20

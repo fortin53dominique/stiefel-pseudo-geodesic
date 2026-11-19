@@ -1715,6 +1715,81 @@ The second order expansion of the means in $\spdlie(n)$ is classical; to our
 knowledge, its use to explain the failure of the $\aghm$ inequality for the
 Cholesky means is new, but we have not searched the literature exhaustively.
 
+\paragraph{Divergence based means}
+Means based on divergence functions provide other candidates
+\cite{MoakherBatchelor2006,CHEBBI20121872}. For the symmetrized Kullback--Leibler
+divergence $KL_s(P,Q)=\half\trace(Q\inv P+P\inv Q-2I)$, the weighted mean is the
+geometric mean $A\# H=A^{\half}(A^{-\half}HA^{-\half})^{\half}A^{\half}$ of the
+arithmetic and harmonic means \cite[Lemma 17.4.3]{MoakherBatchelor2006}, a closed
+form. For the log-determinant $\alpha$-divergence, $\abs\alpha<1$,
+\begin{align*}
+D^\alpha(A,B)=\frac4{1-\alpha^2}\log\frac{\det(\frac{1-\alpha}2A+\frac{1+\alpha}2B)}
+{\det(A)^{\frac{1-\alpha}2}\det(B)^{\frac{1+\alpha}2}},
+\end{align*}
+the (right) weighted mean $M_\alpha$ solves
+$\sum_lw_l(\frac{1-\alpha}2P_l+\frac{1+\alpha}2M_\alpha)\inv=M_\alpha\inv$, computed
+by the fixed point iteration of \cite[Alg.~1]{CHEBBI20121872} started at $A$, and
+satisfies $H\preceq M_\alpha\preceq A$ \cite[Prop.~3.11]{CHEBBI20121872}; $M_0$
+corresponds to the Bhattacharyya divergence. Our implementation matches the
+closed form of \cite[Eq.~(26)]{CHEBBI20121872} for two matrices within $2\cdot10^{-11}$.
+\begin{proposition}\hylabel{prop:divsecond}
+With the notation of \hyautoref{prop:aghmsecond},
+$A\# H=\half(A+H)+O(\varepsilon^4)$ and
+$M_\alpha=\frac{1+\alpha}2A+\frac{1-\alpha}2H+O(\varepsilon^3)$; in particular
+$G$, $A\# H$ and $M_0$ coincide up to $O(\varepsilon^3)$.
+\end{proposition}
+\begin{proof}
+$A-H=O(\varepsilon^2)$, so that with $X=A^{-\half}(A-H)A^{-\half}$,
+$A\# H=A^{\half}(I-X)^{\half}A^{\half}=A-\half(A-H)+O(\varepsilon^4)$. With
+$F_l=P_l-M_\alpha=O(\varepsilon)$ and $a=\frac{1-\alpha}2$, expanding
+$\sum_lw_l(M_\alpha+aF_l)\inv=M_\alpha\inv$ gives
+$\mathbb E[F]=a\,\mathbb E[FM_\alpha\inv F]+O(\varepsilon^3)$, i.e.
+$A-M_\alpha=a\,\mathbb E[(P-A)A\inv(P-A)]+O(\varepsilon^3)=a(A-H)+O(\varepsilon^3)$,
+the last equality being the second order expansion of the harmonic mean.
+The last claim follows from \hyautoref{prop:aghmsecond}.
+\end{proof}
+\hyautoref{tab:meansdiv} compares these means with $G$, on the draws of
+\hyautoref{tab:meansdist} for the distances and on those of
+\hyautoref{tab:meansspecspd} for the spectra; none of them violates
+$H\preceq M\preceq A$ (draws of \hyautoref{tab:meansaghm}) nor Weyl's ordering in
+any draw, as expected. $M_0$ is the closest to $G$ (within $4\%$ of
+the dispersion in median, with an excess of the Riemannian objective below
+$0.2\%$), followed by $A\# H$, which is in closed form; $M_{\pm0.5}$ are pulled
+towards $A$ or $H$, as predicted by \hyautoref{prop:divsecond}. The fixed point
+iteration for $M_\alpha$ needs $19$ to $117$ iterations, more as $\alpha$ grows,
+each costing $N$ inversions of $n\times n$ matrices; its time remains below
+$5$~ms in $\spdlie(10)$. Numerically, the second order terms of
+\hyautoref{prop:divsecond} are recovered with a relative error decreasing like
+$\varepsilon$ (experiment M6). These divergence based means thus fulfil the
+$\aghm$ inequality that the Cholesky means lack, at a cost comparable to $G$ for
+$M_\alpha$ and much lower for $A\# H$.
+
+\begin{table}[ht]
+\caption{Divergence based means vs the affine invariant mean $G$ (medians over
+$20$ draws): $d(\cdot,G)$ in percent of the dispersion, excess
+$F_R(\cdot)/F_R(G)-1$ in percent and number of fixed point iterations (draws of
+\protect\hyautoref{tab:meansdist}), and gap $\max_i\abs{\log\lambda_i(\cdot)-\log\lambda_i(G)}$
+between spectra (draws of \protect\hyautoref{tab:meansspecspd})}
+\hylabel{tab:meansdiv}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccccccccccc}
+\hline
+$n$ & $\sigma$ & \multicolumn{3}{c}{$A\# H$ (KL$_s$)} & \multicolumn{2}{c}{$M_{-0.5}$} &
+\multicolumn{4}{c}{$M_0$} & \multicolumn{2}{c}{$M_{0.5}$}\\
+ & & $d$ (\%) & excess (\%) & $\lambda$ gap & $d$ (\%) & iter. & $d$ (\%) & excess (\%) & iter. & $\lambda$ gap & $d$ (\%) & iter.\\
+\hline
+$6$ & $0.2$ & 0.11 & $1.2\cdot10^{-4}$ & $0.0001$ & 1.9 & 19 & 0.055 & $3.1\cdot10^{-5}$ & 35 & $0.0000$ & 1.9 & 78\\
+$6$ & $0.5$ & 0.74 & 0.0055 & $0.0009$ & 4.7 & 21 & 0.37 & 0.0014 & 38 & $0.0004$ & 4.6 & 86\\
+$6$ & $1.0$ & 2.1 & 0.044 & $0.0107$ & 11 & 23 & 1.1 & 0.012 & 42 & $0.0052$ & 11 & 92\\
+$6$ & $2.0$ & 7.5 & 0.58 & $0.0469$ & 19 & 29 & 4 & 0.17 & 51 & $0.0166$ & 18 & 117\\
+$10$ & $0.2$ & 0.057 & $3.4\cdot10^{-5}$ & $0.0000$ & 1.6 & 19 & 0.029 & $8.4\cdot10^{-6}$ & 34 & $0.0000$ & 1.6 & 76\\
+$10$ & $0.5$ & 0.29 & $8.7\cdot10^{-4}$ & $0.0006$ & 3.7 & 20 & 0.15 & $2.1\cdot10^{-4}$ & 37 & $0.0003$ & 3.6 & 82\\
+$10$ & $1.0$ & 2.4 & 0.057 & $0.0023$ & 7.4 & 22 & 1.1 & 0.012 & 40 & $0.0012$ & 7.4 & 89\\
+$10$ & $2.0$ & 5.4 & 0.3 & $0.0181$ & 14 & 26 & 2.6 & 0.07 & 47 & $0.0081$ & 14 & 105\\
+\hline
+\end{tabular}
+\end{table}
+
 \paragraph{Spectra}
 All the singular values of a Stiefel matrix equal one; in $\stiefel(n,p)$ we
 therefore compare the singular values of the weighted average
@@ -1862,6 +1937,13 @@ spectrum of the center being tighter, the leading eigenvectors are permuted
 in up to half of the samples, and the canonical Karcher mean of the
 eigenvectors becomes clearly better than their projected average. The ratio
 $d_{\ltrilie^+(n)}(L,K)/d_{\spdlie(n)}(P,Q)$ ranges from $0.63$ to $0.96$.
+The divergence based means behave as in small dimension: no violation of
+$H\preceq M\preceq A$ nor of Weyl's ordering, $M_0$ within $7.6\%$ of the
+dispersion of $G$ in median even at the largest dispersions, ahead of $A\# H$;
+the fixed point iteration for $M_\alpha$ needs $17$ to $202$ iterations in median, more as $\alpha$ grows,
+and in $4$ draws out of $240$, at extreme dispersions, it stagnates at a relative
+residual of $10^{-13}$ to $10^{-12}$ without reaching the stopping tolerance of
+$10^{-13}$, which does not affect the results.
 
 \begin{table}[ht]
 \caption{Larger instances: weighted Euclidean mean $M_E$ vs Riemannian mean $M_R$
@@ -2261,8 +2343,10 @@ are close substitutes for the Riemannian means in $\ltrilie^+(n)$ and
 $\stiefel(n,p)$ but not in $\spdlie(n)$, where the arithmetic mean departs
 from the affine invariant mean as the dispersion grows, and even more so
 in larger dimensions at equal dispersion per direction; that the affine
-invariant mean is the only one fulfilling the $\aghm$ inequality in Loewner
-order, as a second order expansion explains (\hyautoref{prop:aghmsecond}), although the spectra of both Cholesky means are closer to its
+invariant mean and the divergence based means of
+\cite{MoakherBatchelor2006,CHEBBI20121872} are the only ones fulfilling the $\aghm$
+inequality in Loewner order, as a second order expansion explains
+(\hyautoref{prop:aghmsecond} and \hyautoref{prop:divsecond}), although the spectra of both Cholesky means are closer to its
 spectrum than those of the arithmetic and harmonic means; and that the
 $\pca$ diagram commutes up to an error growing with the dispersion and with
 eigenvector permutations.

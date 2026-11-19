@@ -17,6 +17,7 @@ const STSIZES = GRAND ? [(50, 30), (100, 60)] : [(6, 4), (10, 6)]
 const NSIZES = GRAND ? [50, 100] : [6, 10]
 const EUCL = !GRAND                 # Karcher pour la métrique euclidienne de Stiefel (petites tailles seulement)
 const STMETRICS = EUCL ? [:canonical, :euclidean] : [:canonical]
+const ALPHAS = [-0.5, 0.0, 0.5]   # paramètres de la moyenne log-déterminant α (Chebbi–Moakher 2012)
 const KTOL = GRAND ? 1e-10 : 1e-12   # tolérance de Karcher SPD : 1e-12 atteint la précision machine pour n = 100
 karcher(Ps, w) = karcher_spd(Ps, w; tol = KTOL)
 # dispersions : σ total ; en grande taille, aussi σ · √(dim/55), même dispersion par direction que pour n = 10
@@ -69,17 +70,31 @@ if "M1" in WHICH
     end
     println("-- SPD : ME = A = Σ w_l P_l ; MR = Karcher affine-invariant (initialisé en A)")
     for n in NSIZES, (σ, lab) in spdsigmas(n)
-        rows = []
+        rows = []; klrows = []; ldrows = Dict(α => [] for α in ALPHAS)
         for _ in 1:NTRIALS
             C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
             Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
             tE = @elapsed (ME = mean_euclid_spd(Ps, w))
             tR = @elapsed ((MR, it) = karcher(Ps, w))
+            tK = @elapsed (MK = mean_klsym_spd(Ps, w))
             FR(M) = objective(dist_spd, M, Ps, w); FE(M) = objective(frob, M, Ps, w)
             push!(rows, (disp = sqrt(2FR(MR)), dEMR = dist_spd(ME, MR), FR_E = FR(ME), FR_R = FR(MR),
                          FE_R = FE(MR), FE_E = FE(ME), it = it, tR = tR, tE = tE))
+            push!(klrows, (rel = dist_spd(MK, MR) / sqrt(2FR(MR)), ex = FR(MK) / FR(MR) - 1, tK = tK))
+            for α in ALPHAS
+                tD = @elapsed ((MD, itD) = mean_ldalpha_spd(Ps, w; α = α))
+                push!(ldrows[α], (rel = dist_spd(MD, MR) / sqrt(2FR(MR)), ex = FR(MD) / FR(MR) - 1, t = tD, it = itD))
+            end
         end
         report_m1(@sprintf("SPD(%d) σ=%s%s", n, GRAND ? @sprintf("%.2f", σ) : @sprintf("%.1f", σ), lab), rows)
+        rl = [r.rel for r in klrows]; ex = [r.ex for r in klrows]
+        @printf("   KL_s : MK = A # H (KL symétrisée) | d(MK,MR)/disp méd %.2e max %.2e | F_R(MK)/F_R(MR)−1 méd %.1e max %.1e | t_K %.3f ms\n",
+                mid(rl), maximum(rl), mid(ex), maximum(ex), 1000mid([r.tK for r in klrows]))
+        for α in ALPHAS
+            x = ldrows[α]; rl = [r.rel for r in x]; ex = [r.ex for r in x]
+            @printf("   LD α=%+.1f : d(Mα,MR)/disp méd %.2e max %.2e | F_R(Mα)/F_R(MR)−1 méd %.1e max %.1e | it. méd %.0f max %d | t %.3f ms\n",
+                    α, mid(rl), maximum(rl), mid(ex), maximum(ex), mid([r.it for r in x]), maximum([r.it for r in x]), 1000mid([r.t for r in x]))
+        end
     end
     println("-- Cholesky : ME = L̄ = Σ w_l L_l ; MR = moyenne log-Cholesky (forme close, Lin 2019)")
     for n in NSIZES, (σ, lab) in spdsigmas(n)
@@ -104,8 +119,9 @@ if "M2" in WHICH
     println("    violations de M ⪯ A / H ⪯ M sur $NTRIALS tirages ; écart max |log det M − Σ w_l log det P_l| (moyenne géométrique des déterminants)")
     rng = MersenneTwister(200)
     for n in NSIZES, σ in [0.2, 0.5, 1.0, 2.0]
-        viol = Dict(k => [0, 0] for k in ("G", "L̄L̄ᵀ", "MMᵀ"))
-        ldet = Dict(k => Float64[] for k in ("G", "L̄L̄ᵀ", "MMᵀ"))
+        ldkeys = ["LDα=" * string(α) for α in ALPHAS]
+        viol = Dict(k => [0, 0] for k in vcat(["G", "L̄L̄ᵀ", "MMᵀ", "A#H"], ldkeys))
+        ldet = Dict(k => Float64[] for k in vcat(["G", "L̄L̄ᵀ", "MMᵀ", "A#H"], ldkeys))
         for _ in 1:NTRIALS
             C = randspd(n; rng = rng); w = dirichlet(NPTS; rng = rng)
             Ps = [exp_spd(C, randtangent_spd(C; len = σ * abs(randn(rng)) + 1e-3, rng = rng)) for _ in 1:NPTS]
@@ -113,7 +129,8 @@ if "M2" in WHICH
             A = mean_euclid_spd(Ps, w); H = harmonic_spd(Ps, w)
             Lb = mean_euclid_chol(Ls, w); Mc = mean_logchol(Ls, w)
             geo = sum(w[l] * logdet(Ps[l]) for l in 1:NPTS)
-            for (k, M) in [("G", karcher(Ps, w)[1]), ("L̄L̄ᵀ", Lb * Lb'), ("MMᵀ", Mc * Mc')]
+            for (k, M) in vcat([("G", karcher(Ps, w)[1]), ("L̄L̄ᵀ", Lb * Lb'), ("MMᵀ", Mc * Mc'), ("A#H", geomean2_spd(A, H))],
+                               [("LDα=" * string(α), mean_ldalpha_spd(Ps, w; α = α)[1]) for α in ALPHAS])
                 loewner_ge(A, M)[1] || (viol[k][1] += 1)
                 loewner_ge(M, H)[1] || (viol[k][2] += 1)
                 push!(ldet[k], logdet(M) - geo)
@@ -125,6 +142,13 @@ if "M2" in WHICH
                     minimum(ldet[k]), maximum(ldet[k]))
         end
         println()
+        k = "A#H"
+        @printf("   KL_s : A#H : M⋠A %2d/%d, H⋠M %2d/%d, log det M − géo ∈ [%+.1e, %+.1e]\n", viol[k][1], NTRIALS, viol[k][2], NTRIALS,
+                minimum(ldet[k]), maximum(ldet[k]))
+        for (α, k) in zip(ALPHAS, ldkeys)
+            @printf("   LD α=%+.1f : M⋠A %2d/%d, H⋠M %2d/%d, log det M − géo ∈ [%+.1e, %+.1e]\n", α, viol[k][1], NTRIALS, viol[k][2], NTRIALS,
+                    minimum(ldet[k]), maximum(ldet[k]))
+        end
     end
 end
 
@@ -231,7 +255,7 @@ if "M5" in WHICH
     println("   des spectres des P_l (arithmétique λ_a, géométrique λ_g du draft, harmonique λ_h) ; écarts en max_i |log λ_i(M) − log λ_i(réf)|.")
     println("   Weyl : λ_i(H) ≤ λ_i(M) ≤ λ_i(A) pour tout i (plus faible que Loewner) ; L⁺ : λ(L) = diag(L), diag(L̄) = moy. arithm. ≥ diag(M) = moy. géom.")
     for n in NSIZES, σ in [0.2, 0.5, 1.0, 2.0]
-        names = ("A", "G", "L̄L̄ᵀ", "MMᵀ", "H")
+        names = Tuple(vcat(["A", "G", "L̄L̄ᵀ", "MMᵀ", "H", "A#H"], ["LDα=" * string(α) for α in ALPHAS]))
         dG = Dict(k => Float64[] for k in names); dg = Dict(k => Float64[] for k in names); weyl = Dict(k => 0 for k in names)
         ga, gh, dL = Float64[], Float64[], Float64[]
         for _ in 1:NTRIALS
@@ -243,6 +267,8 @@ if "M5" in WHICH
             λh = 1 ./ sum(w[l] ./ Λs[l] for l in 1:NPTS)
             Lb = mean_euclid_chol(Ls, w); Mc = mean_logchol(Ls, w)
             Ms = Dict("A" => mean_euclid_spd(Ps, w), "G" => karcher(Ps, w)[1], "L̄L̄ᵀ" => Lb * Lb', "MMᵀ" => Mc * Mc', "H" => harmonic_spd(Ps, w))
+            Ms["A#H"] = geomean2_spd(Ms["A"], Ms["H"])
+            for α in ALPHAS; Ms["LDα=" * string(α)] = mean_ldalpha_spd(Ps, w; α = α)[1]; end
             λ = Dict(k => sort(eigvals(Symmetric(Ms[k])); rev = true) for k in names)
             for k in names
                 push!(dG[k], maximum(abs.(log.(λ[k]) - log.(λ["G"])))); push!(dg[k], maximum(abs.(log.(λ[k]) - log.(λg))))
@@ -254,9 +280,16 @@ if "M5" in WHICH
         @printf("SPD(%2d) σ=%.1f | écart à λ(G) méd : ", n, σ)
         for k in ("A", "L̄L̄ᵀ", "MMᵀ", "H"); @printf("%s %.3f, ", k, mid(dG[k])); end
         @printf("| écart à λ_g méd : ")
-        for k in names; @printf("%s %.3f, ", k, mid(dg[k])); end
+        for k in ("A", "G", "L̄L̄ᵀ", "MMᵀ", "H"); @printf("%s %.3f, ", k, mid(dg[k])); end
         @printf("| λ(A) vs λ_a %.3f, λ(H) vs λ_h %.3f | Weyl violé : L̄L̄ᵀ %d/%d, MMᵀ %d/%d | L⁺ : log diag(L̄) − log diag(M) max méd %.3f\n",
                 mid(ga), mid(gh), weyl["L̄L̄ᵀ"], NTRIALS, weyl["MMᵀ"], NTRIALS, mid(dL))
+        @printf("   KL_s : A#H : écart à λ(G) méd %.4f max %.4f, écart à λ_g méd %.3f, Weyl violé %d/%d\n",
+                mid(dG["A#H"]), maximum(dG["A#H"]), mid(dg["A#H"]), weyl["A#H"], NTRIALS)
+        for α in ALPHAS
+            k = "LDα=" * string(α)
+            @printf("   LD α=%+.1f : écart à λ(G) méd %.4f max %.4f, écart à λ_g méd %.3f, Weyl violé %d/%d\n",
+                    α, mid(dG[k]), maximum(dG[k]), mid(dg[k]), weyl[k], NTRIALS)
+        end
     end
 end
 
@@ -287,6 +320,11 @@ if "M6" in WHICH
             @printf("ε=%.0e : A−H %.1e | A−L̄L̄ᵀ %.1e | L̄L̄ᵀ−H %.1e | MMᵀ−H %.1e | A−MMᵀ %.1e | G−(A+H)/2 rapporté à ‖A−H‖ %.1e\n", ε,
                     r(A - H, L * b.ES2 * L'), r(A - L * L', L * b.EZZ * L'), r(L * L' - H, L * b.B * L'),
                     r(M * M' - H, L * b.BM * L'), r(A - M * M', L * b.AM * L'), norm(G - (A + H) / 2) / norm(A - H))
+            @printf("   KL_s : ‖A#H − G‖ / ‖A − H‖ = %.1e\n", norm(geomean2_spd(A, H) - G) / norm(A - H))
+            for α in ALPHAS
+                Mα = mean_ldalpha_spd(Ps, w; α = α)[1]
+                @printf("   LD α=%+.1f : ‖Mα − ((1+α)A + (1−α)H)/2‖ / ‖A − H‖ = %.1e\n", α, norm(Mα - ((1 + α) * A + (1 - α) * H) / 2) / norm(A - H))
+            end
         end
         println("-- (b) violations de H ⪯ M prédites par le signe de λ_min(B) et λ_min(B − W − Wᵀ) (données SPD, L_l = chol(P_l), 20 tirages)")
         for n in [6, 10, 50], σ in [0.05, 0.2]
