@@ -99,6 +99,21 @@ inconnues pour St(100,60).
   meilleure : 0,057 contre 0,080 pour polar (n = 100, σ = 0,6), 0,117 contre 0,146 (n = 50).
 - **M4.** d_logChol / d_AI entre 0,63 et 0,96 : toujours pas une isométrie.
 
+## Moyennes fondées sur des divergences (lignes « KL_s » et « LD α » de `moyennes.jl`)
+
+- **KL symétrisée** (Moakher et Batchelor 2006, lemme 17.4.3) : moyenne A # H, explicite (`mean_klsym_spd`).
+- **Log-déterminant α** (Chebbi et Moakher 2012) : solution de Σ w_l (½(1−α)P_l + ½(1+α)P)⁻¹ = P⁻¹ par leur
+  algorithme 1 (`mean_ldalpha_spd`, α ∈ {−0,5 ; 0 ; 0,5}) ; validée sur leur formule (26) pour deux matrices
+  (écart < 2e-11).
+- **Résultats.** Aucune violation de H ⪯ M ⪯ A ni de l'ordre de Weyl (petites et grandes tailles). M_0 est la plus
+  proche de G (≤ 4 % de la dispersion en médiane en taille 6 et 10, ≤ 7,6 % en taille 50 et 100 même à dispersion
+  extrême), puis A # H. Au second ordre (proposition 7.2 du draft, vérifiée dans M6) : A # H = (A+H)/2 + O(ε⁴),
+  M_α = ((1+α)A + (1−α)H)/2 + O(ε³), donc G, A # H et M_0 coïncident à O(ε³). Coût : A # H une racine carrée
+  matricielle ; M_α 17 à 117 itérations de N inversions (moins de 5 ms en taille 10, 0,2 s en taille 100).
+- **Limite.** Aux dispersions extrêmes, 4 tirages sur 240 atteignent la limite de 10 000 itérations sans la
+  tolérance relative de 1e-13 : le résidu du point fixe y est de 1e-13 à 1e-12 (précision machine), et la solution
+  à 1e-10 près ; aucun effet sur les résultats.
+
 ## E11 — pourquoi la tripartition divise par deux le nombre de balayages
 
 Linéarisé autour de la géodésique, en courbure constante K, le leapfrog sur m morceaux de longueur d/m
